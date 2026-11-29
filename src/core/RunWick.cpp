@@ -1,12 +1,12 @@
 #include "RunWick.hpp"
 #include <format>
 #include <stdexcept>
+#include <SDL3_mixer/SDL_mixer.h>
 
 // Private Functions
 // Initialization
 bool RunWick::initWindow() {
     if (bInitFailed) return false ;
-    
     if (wnd) SDL_DestroyWindow(wnd) ;
     wnd = SDL_CreateWindow(sWindow.name.c_str(), sWindow.nWidth, sWindow.nHeight, 0) ;
     if (!wnd) {
@@ -138,19 +138,35 @@ bool RunWick::initFont() {
         return false ;
     }
     
-    fontTex = SDL_CreateTextureFromSurface(rnd, surface) ;
+    
+    startMsgTex = SDL_CreateTextureFromSurface(rnd, surface) ;
+    // Cleanup
+    SDL_DestroySurface(surface) ;
+    surface = nullptr ;
+    
+    surface = TTF_RenderText_Blended(font, gameOverMessage.c_str(), gameOverMessage.length(), WHITE) ;
+    if (!surface) {
+        logError("Load font texture") ;
+        return false ;
+    }
+    
+    overMsgTex = SDL_CreateTextureFromSurface(rnd, surface) ;
     // Cleanup
     SDL_DestroySurface(surface) ;
     surface = nullptr ;
     
     // Center Alignment
     float text_w, text_h ;
-    SDL_GetTextureSize(fontTex, &text_w, &text_h) ;
+    SDL_GetTextureSize(startMsgTex, &text_w, &text_h) ;
     int wnd_w, wnd_h ;
     SDL_GetWindowSize(wnd, &wnd_w, &wnd_h) ;
     
-    fontRect = {(wnd_w - text_w) / 2.f, (wnd_h - text_h) / 2.f, text_w, text_h} ;
+    startMsgRect = {(wnd_w - text_w) / 2.f, (wnd_h - text_h) / 2.f, text_w, text_h} ;
     
+    // Center Alignment
+    SDL_GetTextureSize(startMsgTex, &text_w, &text_h) ;
+    
+    overMsgRect = {(wnd_w - text_w) / 2.f, ((wnd_h - text_h) / 2.f) - 45.f, text_w, text_h} ;
     return true ;
 }
 
@@ -167,10 +183,6 @@ void RunWick::updateEvent(float dt) {
             
             // Key Events
             case SDL_EVENT_KEY_DOWN: {
-                SDL_Log("key= %s, scancode: %s\n",
-                        SDL_GetKeyName(evn.key.key),
-                        SDL_GetScancodeName(evn.key.scancode)
-                );
                 switch(evn.key.scancode) {
                     case SDL_SCANCODE_ESCAPE: {
                         bRunning = false ;
@@ -183,6 +195,7 @@ void RunWick::updateEvent(float dt) {
                             player.start() ;
                             bStart = true ;
                             bShowStartMsg = false ;
+                            bShowOverMsg = false ;
                         }
                         
                         break ;
@@ -206,6 +219,15 @@ void RunWick::updateEvent(float dt) {
         bg.update(dt) ;
         enemy.update(dt, player.getPlayerLocation()) ;
     }
+    
+    if (enemy.isCollided()) [[unlikely]] {
+        enemy.cleanAll() ;
+        player.setPlayerStatus(false) ;
+        player.reset() ;
+        bStart = false ;
+        bShowOverMsg = true ;
+        bShowStartMsg = true ;
+    }
 }
 
 // Render Update
@@ -215,8 +237,13 @@ void RunWick::updateRender() {
     bg.render() ;
     player.render() ;
     enemy.render() ;
+    
     if (bShowStartMsg) [[unlikely]] {
-        SDL_RenderTexture(rnd, fontTex, nullptr, &fontRect) ;
+        SDL_RenderTexture(rnd, startMsgTex, nullptr, &startMsgRect) ;
+    }
+    
+    if (bShowOverMsg) [[unlikely]] {
+        SDL_RenderTexture(rnd, overMsgTex, nullptr, &overMsgRect) ;
     }
         
     
@@ -257,10 +284,14 @@ RunWick::RunWick(const WindowSettings windowSettings) : sWindow(windowSettings) 
 
 // Destructor
 RunWick::~RunWick() {
+    if (overMsgTex) {
+        SDL_DestroyTexture(overMsgTex) ;
+        overMsgTex = nullptr ;
+    }
     
-    if (fontTex) {
-        SDL_DestroyTexture(fontTex) ;
-        fontTex = nullptr ;
+    if (startMsgTex) {
+        SDL_DestroyTexture(startMsgTex) ;
+        startMsgTex = nullptr ;
     }
     
     if (font) {
