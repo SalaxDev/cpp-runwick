@@ -84,12 +84,37 @@ else()
         GIT_SHALLOW TRUE
     )
     
-    set(SDL_IMAGE_SHARED          ON  CACHE BOOL "" FORCE)
-    set(SDL_IMAGE_STATIC          OFF CACHE BOOL "" FORCE)
-    set(SDL_IMAGE_TEST_LIBRARY    OFF CACHE BOOL "" FORCE)
-    set(SDL_IMAGE_TESTS           OFF CACHE BOOL "" FORCE)
-    set(SDL_IMAGE_EXAMPLES        OFF CACHE BOOL "" FORCE)
-    set(SDL_IMAGE_INSTALL         OFF CACHE BOOL "" FORCE)
+    set(SDL_TTF_SHARED          ON  CACHE BOOL "" FORCE)
+    set(SDL_TTF_STATIC          OFF CACHE BOOL "" FORCE)
+    set(SDL_TTF_TEST_LIBRARY    OFF CACHE BOOL "" FORCE)
+    set(SDL_TTF_TESTS           OFF CACHE BOOL "" FORCE)
+    set(SDL_TTF_EXAMPLES        OFF CACHE BOOL "" FORCE)
+    set(SDL_TTF_INSTALL         OFF CACHE BOOL "" FORCE)
+    
+    FetchContent_MakeAvailable(SDL3_ttf)
+endif()
+
+find_package(SDL3_mixer CONFIG QUIET)
+if (SDL3_ttf_FOUND)
+    message(STATUS "Found SDL3_mixer at: ${SDL3_mixer_DIR}")
+else()
+    message(STATUS "SDL3_mixer not found on system - downloading from source")
+    
+    set(SDL3_mixer_TAG "release-3.2.4")
+    
+    FetchContent_Declare(
+        SDL3_ttf
+        GIT_REPOSITORY  https://github.com/libsdl-org/SDL_mixer.git
+        GIT_TAG         ${SDL3_ttf_TAG}
+        GIT_SHALLOW TRUE
+    )
+    
+    set(SDL_MIXER_SHARED          ON  CACHE BOOL "" FORCE)
+    set(SDL_MIXER_STATIC          OFF CACHE BOOL "" FORCE)
+    set(SDL_MIXER_TEST_LIBRARY    OFF CACHE BOOL "" FORCE)
+    set(SDL_MIXER_TESTS           OFF CACHE BOOL "" FORCE)
+    set(SDL_MIXER_EXAMPLES        OFF CACHE BOOL "" FORCE)
+    set(SDL_MIXER_INSTALL         OFF CACHE BOOL "" FORCE)
     
     FetchContent_MakeAvailable(SDL3_ttf)
 endif()
