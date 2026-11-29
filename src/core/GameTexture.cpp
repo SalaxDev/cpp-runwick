@@ -32,7 +32,8 @@ void Enemy::checkCollision(const SDL_FRect &playerRect) {
             playerRect.y < enemyRCollide.y + enemyRCollide.h &&
             playerRect.y + playerRect.h > enemyRCollide.y
         ) [[unlikely]] {
-            SDL_Log("Collision Detected\n") ;
+            bCollided = true ;
+            return ;
         }
     }
 }
@@ -118,6 +119,11 @@ Enemy &Enemy::setReserveArraySize(const int reserveCount) {
     return *this ;
 }
 
+// Getters
+bool Enemy::isCollided() const noexcept {
+    return bCollided ;
+}
+
 
 // Functions
 bool Enemy::init(std::random_device &rd, std::uniform_real_distribution<float> &spawnDist, std::uniform_real_distribution<float> speedDist) {
@@ -139,7 +145,7 @@ bool Enemy::init(std::random_device &rd, std::uniform_real_distribution<float> &
 }
 
 void Enemy::update(float dt, const SDL_FRect &playerRect) {
-    fSpawnTimer += dt ;//SDL_Log("Delta Time: %f\nfSpawnTimer:%f\nfCurrentSpawn:%f\n", dt, fSpawnTimer, fCurrentSpawn) ;
+    fSpawnTimer += dt ;
     
     if (fSpawnTimer >= fCurrentSpawn) {
         fCurrentSpawn = spawnDist(gen) ;
@@ -209,9 +215,13 @@ void Enemy::render() {
         enemyRCollide.w -= ((H_FRAME / 2.f) * 2.f) + 22.f ;
         enemyRCollide.y += ((W_FRAME / 2.f) * 1.5f) - 20.f ;
         enemyRCollide.h -= ((H_FRAME / 2.f) * 2.f) + 26.f ;
-        SDL_RenderRect(rnd, &enemyRCollide) ;
         SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ; ;
     }
+}
+
+void Enemy::cleanAll() {
+    enemies.clear() ;
+    bCollided = false ;
 }
 
 
@@ -447,6 +457,11 @@ Player &Player::setRenderer(SDL_Renderer *&renderer) {
     return *this ;
 }
 
+Player &Player::setPlayerStatus(bool alive) noexcept {
+    bAlive = alive ;
+    return *this ;
+}
+
 // Getters
 const SDL_FRect &Player::getPlayerLocation() noexcept {
     playerRCollision = locationRect ;
@@ -458,13 +473,16 @@ const SDL_FRect &Player::getPlayerLocation() noexcept {
     return playerRCollision ;
 }
 
+bool Player::isAlive() noexcept {
+    return bAlive ;
+}
+
 // Functions
 void Player::jump(float dt) {
     fPlayerGravity = -710.f ;
 }
 
 void Player::render() {
-    SDL_RenderRect(rnd, &getPlayerLocation()) ;
     SDL_RenderTexture(rnd, currentTex, &sourceRect, &locationRect) ;
 }
 
@@ -554,6 +572,26 @@ void Player::start() {
     pStatus.bIdle = false ;
     
     // Gravity reset
+    fPlayerGravity = 0.f ;
+    
+    // Timer Animation Reset
+    fTimer = 0.f ;
+    nCurrentFrame = 0 ;
+    nFrameCount = 0 ;
+    
+    // Player Rect Reset
+    sourceRect.x = 0 ;
+    sourceRect.y = 0 ;
+    locationRect.x = 100 ;
+    locationRect.y = GROUND_Y ;
+}
+
+void Player::reset() {
+    pStatus.bIdle = true ;
+    pStatus.bRun = false ;
+    pStatus.bJump = false ;
+    pStatus.bDeath = false ;
+    
     fPlayerGravity = 0.f ;
     
     // Timer Animation Reset

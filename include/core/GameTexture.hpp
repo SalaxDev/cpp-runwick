@@ -31,6 +31,7 @@ namespace RW {
         bool bLoadFailed = false ;
         bool bInitFailed = false ;
         bool bInited = true ;
+        bool bCollided = false ;
         
         // Array
         std::vector<Base::Enemy> enemies ;
@@ -103,11 +104,15 @@ namespace RW {
         Enemy &setRenderer(SDL_Renderer *&rnd) ;
         Enemy &setReserveArraySize(const int reserveCount) ;
         
+        // Getters
+        bool isCollided() const noexcept ;
+        
         
         // Functions
         bool init(std::random_device &rd, std::uniform_real_distribution<float> &spawnDist, std::uniform_real_distribution<float> speedDist);
         void update(float dt, const SDL_FRect &playerRect) ;
         void render() ;
+        void cleanAll() ;
     };
     
     class Background {
@@ -163,6 +168,7 @@ namespace RW {
     private:
         // Booleans
         bool bLoadFailed = false ;
+        bool bAlive = true ;
         
         // Player Textures
         SDL_Texture *runTex = nullptr ;
@@ -228,9 +234,11 @@ namespace RW {
         Player &setJumpFallTexLocation(std::string location) noexcept ;
         Player &setIdleTexLocation(std::string location) noexcept ;
         Player &setRenderer(SDL_Renderer *&rnd) ;
+        Player &setPlayerStatus(bool alive) noexcept ;
         
         // Getters
         const SDL_FRect &getPlayerLocation() noexcept ;
+        bool isAlive() noexcept ;
         
         // Functions
         void jump(float dt) ;
@@ -238,6 +246,7 @@ namespace RW {
         void update(float dt) ;
         bool initTextures() ;
         void start() ;
+        void reset() ;
     };
 }
 
