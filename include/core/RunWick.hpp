@@ -19,6 +19,7 @@ private:
     bool bRunning = true ;
     bool bStart = false ;
     bool bShowStartMsg = true ;
+    bool bShowOverMsg = false ;
     // Todo: Add sounds and support both audio and no audio option
     bool bNoAudio = false ; 
     
@@ -38,7 +39,8 @@ private:
     TTF_Font *font = nullptr ;
     const int FONT_SIZE = 40 ;
     const SDL_Color WHITE {255, 255, 255, 200} ;
-    SDL_FRect fontRect ;
+    SDL_FRect startMsgRect ;
+    SDL_FRect overMsgRect ;
     
     // Messages
     std::string startMessage = "Press [Enter] to start" ;
@@ -46,10 +48,12 @@ private:
     
     // Images & Textures
     SDL_Surface *surface = nullptr ;
-    SDL_Texture *fontTex = nullptr ;
+    SDL_Texture *startMsgTex = nullptr ;
+    SDL_Texture *overMsgTex = nullptr ;
     
     // Player & Background Class
     RW::Player player ;
+    RW::Enemy enemy ;
     RW::Background bg ;
     
     // Event Handler
@@ -62,6 +66,7 @@ private:
     // Private Functions
     bool initWindow() ; // Initialization
     bool initPlayer() ; // Player Variables Initialization
+    bool initEnemy() ; // Enemy Initialization
     bool initBackground() ; // Background Variables Initialization
     bool initFont() ; // Font Initialization
     void updateEvent(float dt) ; // Events

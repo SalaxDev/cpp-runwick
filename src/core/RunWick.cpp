@@ -1,12 +1,12 @@
 #include "RunWick.hpp"
 #include <format>
 #include <stdexcept>
+#include <SDL3_mixer/SDL_mixer.h>
 
 // Private Functions
 // Initialization
 bool RunWick::initWindow() {
     if (bInitFailed) return false ;
-    
     if (wnd) SDL_DestroyWindow(wnd) ;
     wnd = SDL_CreateWindow(sWindow.name.c_str(), sWindow.nWidth, sWindow.nHeight, 0) ;
     if (!wnd) {
@@ -69,6 +69,34 @@ bool RunWick::initPlayer() {
     return true ;
 }
 
+// Enemy Initialization
+bool RunWick::initEnemy() {
+    if (bInitFailed) {
+        SDL_Log("Initialization Failed in previous functions, can't call %s\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!rnd) {
+        SDL_Log("Renderer is not initialized - [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    enemy.setRenderer(rnd) ;
+    
+    enemy.setEnemyGroundTexLocation("./data/enemy/goblin/Run.png")
+        .setEnemySkyTexLocation("./data/enemy/flying_eye/fly.png") ;
+    
+    std::random_device rd ;
+    std::uniform_real_distribution<float> spawn(0.86f, 2.75f) ;
+    std::uniform_real_distribution<float> speed(310.f, 630.f) ; 
+    
+    enemy.setReserveArraySize(5) ;
+    if (!enemy.init(rd, spawn, speed)) {
+        return false ;
+    }
+    return true ;
+}
+
 // Background Variables Initialization
 bool RunWick::initBackground() {
     if (bInitFailed) {
@@ -110,19 +138,35 @@ bool RunWick::initFont() {
         return false ;
     }
     
-    fontTex = SDL_CreateTextureFromSurface(rnd, surface) ;
+    
+    startMsgTex = SDL_CreateTextureFromSurface(rnd, surface) ;
+    // Cleanup
+    SDL_DestroySurface(surface) ;
+    surface = nullptr ;
+    
+    surface = TTF_RenderText_Blended(font, gameOverMessage.c_str(), gameOverMessage.length(), WHITE) ;
+    if (!surface) {
+        logError("Load font texture") ;
+        return false ;
+    }
+    
+    overMsgTex = SDL_CreateTextureFromSurface(rnd, surface) ;
     // Cleanup
     SDL_DestroySurface(surface) ;
     surface = nullptr ;
     
     // Center Alignment
     float text_w, text_h ;
-    SDL_GetTextureSize(fontTex, &text_w, &text_h) ;
+    SDL_GetTextureSize(startMsgTex, &text_w, &text_h) ;
     int wnd_w, wnd_h ;
     SDL_GetWindowSize(wnd, &wnd_w, &wnd_h) ;
     
-    fontRect = {(wnd_w - text_w) / 2.f, (wnd_h - text_h) / 2.f, text_w, text_h} ;
+    startMsgRect = {(wnd_w - text_w) / 2.f, (wnd_h - text_h) / 2.f, text_w, text_h} ;
     
+    // Center Alignment
+    SDL_GetTextureSize(startMsgTex, &text_w, &text_h) ;
+    
+    overMsgRect = {(wnd_w - text_w) / 2.f, ((wnd_h - text_h) / 2.f) - 45.f, text_w, text_h} ;
     return true ;
 }
 
@@ -139,10 +183,6 @@ void RunWick::updateEvent(float dt) {
             
             // Key Events
             case SDL_EVENT_KEY_DOWN: {
-                SDL_Log("key= %s, scancode: %s\n",
-                        SDL_GetKeyName(evn.key.key),
-                        SDL_GetScancodeName(evn.key.scancode)
-                );
                 switch(evn.key.scancode) {
                     case SDL_SCANCODE_ESCAPE: {
                         bRunning = false ;
@@ -155,6 +195,7 @@ void RunWick::updateEvent(float dt) {
                             player.start() ;
                             bStart = true ;
                             bShowStartMsg = false ;
+                            bShowOverMsg = false ;
                         }
                         
                         break ;
@@ -176,6 +217,16 @@ void RunWick::updateEvent(float dt) {
     player.update(dt) ;
     if (bStart) [[likely]] {
         bg.update(dt) ;
+        enemy.update(dt, player.getPlayerLocation()) ;
+    }
+    
+    if (enemy.isCollided()) [[unlikely]] {
+        enemy.cleanAll() ;
+        player.setPlayerStatus(false) ;
+        player.reset() ;
+        bStart = false ;
+        bShowOverMsg = true ;
+        bShowStartMsg = true ;
     }
 }
 
@@ -185,8 +236,14 @@ void RunWick::updateRender() {
     
     bg.render() ;
     player.render() ;
+    enemy.render() ;
+    
     if (bShowStartMsg) [[unlikely]] {
-        SDL_RenderTexture(rnd, fontTex, nullptr, &fontRect) ;
+        SDL_RenderTexture(rnd, startMsgTex, nullptr, &startMsgRect) ;
+    }
+    
+    if (bShowOverMsg) [[unlikely]] {
+        SDL_RenderTexture(rnd, overMsgTex, nullptr, &overMsgRect) ;
     }
         
     
@@ -227,6 +284,15 @@ RunWick::RunWick(const WindowSettings windowSettings) : sWindow(windowSettings) 
 
 // Destructor
 RunWick::~RunWick() {
+    if (overMsgTex) {
+        SDL_DestroyTexture(overMsgTex) ;
+        overMsgTex = nullptr ;
+    }
+    
+    if (startMsgTex) {
+        SDL_DestroyTexture(startMsgTex) ;
+        startMsgTex = nullptr ;
+    }
     
     if (font) {
         TTF_CloseFont(font) ;
@@ -264,7 +330,7 @@ void RunWick::setRenderColor(SDL_Color color) {
 // Functions
 void RunWick::init() {
     if (!SDL_Init(SDL_INIT_VIDEO)) { 
-        msgShow(MsgStats::ERROR, "Failed to initialize SDL3 VIDEO & AUDIO, Fallback to SW", "Initialization Error") ;
+        msgShow(MsgStats::ERROR, std::format("Failed to initialize SDL3 VIDEO & AUDIO, Fallback to SW, SDL Error: {}", SDL_GetError()).c_str(), "Initialization Error") ; ;
         
         // Experimental, not SW tested (no gpu)
         SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software") ;
@@ -290,6 +356,10 @@ void RunWick::init() {
     }
     
     if (!initPlayer()) {
+        bInitFailed = true ;
+    }
+    
+    if (!initEnemy()) {
         bInitFailed = true ;
     }
     

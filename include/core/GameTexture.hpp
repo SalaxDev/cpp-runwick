@@ -2,9 +2,119 @@
 #define GAME_TEXTURE_HPP
 
 #include <SDL3/SDL.h>
+#include <random>
 #include <string>
+#include <vector>
 
 namespace RW {
+    namespace Base {
+        enum class EnemyType {
+            FLY = 0, GROUND = 1
+        };
+        
+        struct Enemy {
+            bool bAlive = true ;
+            int xSource, ySource ;
+            int nTotalFrame, nFrame = 0 ;
+            float fTimer ;
+            float x, y, velocity ;
+            EnemyType type ;
+            Enemy(const float startX, const float startY, const float velocity, EnemyType type, int totalFrames) noexcept
+                : x(startX), y(startY), velocity(velocity), type(type), nTotalFrame(totalFrames) {}
+        };
+    }
+    
+    // Enemy 
+    class Enemy {
+    private:
+        // Booleans
+        bool bLoadFailed = false ;
+        bool bInitFailed = false ;
+        bool bInited = true ;
+        bool bCollided = false ;
+        
+        // Array
+        std::vector<Base::Enemy> enemies ;
+        
+        // SDL3 Variables
+        // Renderer
+        SDL_Renderer *rnd = nullptr ;
+        
+        // Textures
+        SDL_Texture *enemySkyTex = nullptr ;
+        SDL_Texture *enemyGroundTex = nullptr ;
+        SDL_Texture *currentTexture = nullptr ;
+        
+        std::string enemySkyTexLocation ;
+        std::string enemyGroundTexLocation ;
+        
+        // Animation Variables
+        const int FLY_FRAMES = 8 ;
+        const int GROUND_FRAMES = 8 ;
+        
+        const int W_FRAME = 150 ;
+        const int H_FRAME = 150 ;
+        
+        
+        // timer animation
+        int nCurrentFrame = 0 ;
+        int nTotalFrame = 1 ;
+        float fTimer = 0.f ; 
+        const float FRAME_TIME = 0.075f ;
+        
+        // Enemy Rectangle
+        const int GROUND_Y = 350 ;
+        
+        std::uniform_int_distribution<int> flyDistLocation ;
+        int FLY_Y = 200 ;
+        const int START_POINT =  1010 ;
+        
+        SDL_FRect srcRect {0, 0, (float) W_FRAME, (float) H_FRAME} ;
+        SDL_FRect dstRect {0, 0, W_FRAME * 1.5f, H_FRAME * 1.5f} ;
+        
+        
+        // Random Generation
+        std::mt19937 gen ;
+        
+        // Time Spawn
+        std::uniform_real_distribution<float> spawnDist ;
+        float fSpawnTimer = 0.f ;
+        float fCurrentSpawn ;
+        
+        
+        // Movement
+        std::uniform_real_distribution<float> speedDist ;
+        
+        std::uniform_int_distribution<int> enemyTypeDist ;
+        
+        // Private Functions
+        void animate(float dt) ;
+        void checkCollision(const SDL_FRect &playerRect) ;
+        bool initTextures() ;
+    public:
+        // Constructor
+        Enemy(SDL_Renderer *rnd = nullptr, std::string enemySkyLocation = "", std::string enemyGroundLocation = "") ;
+        // Destructor
+        ~Enemy() ;
+        
+        // Setters
+        Enemy &setEnemySkyTexLocation(std::string location) ;
+        Enemy &setEnemyGroundTexLocation(std::string location) ;
+        
+        Enemy &setRenderer(SDL_Renderer *&rnd) ;
+        Enemy &setReserveArraySize(const int reserveCount) ;
+        
+        // Getters
+        bool isCollided() const noexcept ;
+        
+        
+        // Functions
+        bool init(std::random_device &rd, std::uniform_real_distribution<float> &spawnDist, std::uniform_real_distribution<float> speedDist);
+        void update(float dt, const SDL_FRect &playerRect) ;
+        void render() ;
+        void cleanAll() ;
+    };
+    
     class Background {
     private:
         // Booleans
@@ -58,6 +168,7 @@ namespace RW {
     private:
         // Booleans
         bool bLoadFailed = false ;
+        bool bAlive = true ;
         
         // Player Textures
         SDL_Texture *runTex = nullptr ;
@@ -97,6 +208,7 @@ namespace RW {
         // Player Variables
         SDL_FRect sourceRect {0, 0, (float) W_FRAME, (float) H_FRAME};
         SDL_FRect locationRect {100, GROUND_Y, (float) W_FRAME * 1.5f, (float) H_FRAME * 1.5f} ;
+        SDL_FRect playerRCollision ;
         struct PlayerStatus {
             bool bIdle, bJump, bRun, bDeath ;
             // Constrcutor
@@ -115,7 +227,6 @@ namespace RW {
         // Destructor
         ~Player() ;
         
-        // Getters
         
         // Setters
         Player &setRunTexLocation(std::string location) noexcept ;
@@ -123,6 +234,11 @@ namespace RW {
         Player &setJumpFallTexLocation(std::string location) noexcept ;
         Player &setIdleTexLocation(std::string location) noexcept ;
         Player &setRenderer(SDL_Renderer *&rnd) ;
+        Player &setPlayerStatus(bool alive) noexcept ;
+        
+        // Getters
+        const SDL_FRect &getPlayerLocation() noexcept ;
+        bool isAlive() noexcept ;
         
         // Functions
         void jump(float dt) ;
@@ -130,6 +246,7 @@ namespace RW {
         void update(float dt) ;
         bool initTextures() ;
         void start() ;
+        void reset() ;
     };
 }
 

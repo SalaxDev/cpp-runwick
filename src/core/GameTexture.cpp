@@ -5,6 +5,226 @@
 using namespace RW ;
 
 
+// Enemy Class
+// Private Functions
+void Enemy::animate(float dt) {
+    for (auto &enemy : enemies) {
+        enemy.fTimer += dt ;
+        
+        if (enemy.fTimer >= FRAME_TIME) {
+            enemy.fTimer -= FRAME_TIME ;
+            enemy.xSource = W_FRAME * (enemy.nFrame % enemy.nTotalFrame) ;
+            
+            enemy.nFrame = (enemy.nFrame + 1) % enemy.nTotalFrame ;
+        }
+    }
+}
+
+void Enemy::checkCollision(const SDL_FRect &playerRect) {
+    for (auto &enemy : enemies) {
+        SDL_FRect enemyRCollide = {enemy.x, enemy.y, (float) W_FRAME * 1.5f, (float) H_FRAME * 1.5f} ;
+        enemyRCollide.x += ((W_FRAME / 2.f) * 1.5f) - 27.f ;
+        enemyRCollide.w -= ((H_FRAME / 2.f) * 2.f) + 22.f ;
+        enemyRCollide.y += ((W_FRAME / 2.f) * 1.5f) - 20.f ;
+        enemyRCollide.h -= ((H_FRAME / 2.f) * 2.f) + 26.f ;
+        if (playerRect.x < enemyRCollide.x + enemyRCollide.w &&
+            playerRect.x + playerRect.w > enemyRCollide.x &&
+            playerRect.y < enemyRCollide.y + enemyRCollide.h &&
+            playerRect.y + playerRect.h > enemyRCollide.y
+        ) [[unlikely]] {
+            bCollided = true ;
+            return ;
+        }
+    }
+}
+
+bool Enemy::initTextures() {
+    if (!rnd) {
+        SDL_Log("Null Renderer, Can't load Textures: [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    enemySkyTex = IMG_LoadTexture(rnd, enemySkyTexLocation.c_str()) ;
+    if (!enemySkyTex) {
+        SDL_Log("Failed to load Enemy Sky Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    enemyGroundTex = IMG_LoadTexture(rnd, enemyGroundTexLocation.c_str()) ;
+    if (!enemyGroundTex) {
+        SDL_Log("Failed to load Enemy Ground Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    return true ;
+}
+
+
+// Constructor
+Enemy::Enemy(SDL_Renderer *rnd, std::string enemySkyLocation, std::string enemyGroundLocation)
+    : rnd(rnd), enemySkyTexLocation(std::move(enemySkyLocation)), enemyGroundTexLocation(std::move(enemyGroundLocation)) {
+}
+
+// Destructor
+Enemy::~Enemy() {
+    if (enemySkyTex) {
+        SDL_DestroyTexture(enemySkyTex) ;
+        enemySkyTex = nullptr ;
+    }
+    
+    if (enemyGroundTex) {
+        SDL_DestroyTexture(enemyGroundTex) ;
+        enemyGroundTex = nullptr ;
+    }
+    
+}
+
+
+// Setters
+Enemy &Enemy::setEnemySkyTexLocation(std::string location) {
+    if (!location.empty()) {
+        enemySkyTexLocation = location ;
+    } else {
+        SDL_Log("Provided location is empty %s\n", __FUNCTION__) ;
+    }
+    return *this ;
+}
+
+Enemy &Enemy::setEnemyGroundTexLocation(std::string location) {
+    if (!location.empty()) {
+        enemyGroundTexLocation = location ;
+    } else {
+        SDL_Log("Provided location is empty %s\n", __FUNCTION__) ;
+    }
+    return *this ;
+}
+
+Enemy &Enemy::setRenderer(SDL_Renderer *&rnd) {
+    if (!rnd) {
+        SDL_Log("No Renderer Detected, nullptr renderer: [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    this->rnd = rnd ;
+    return *this ;
+}
+
+Enemy &Enemy::setReserveArraySize(const int reserveCount) {
+    if (reserveCount < 0) {
+        SDL_Log("Reserve space can't be nagative\n") ;
+        return *this ;
+    }
+    
+    enemies.reserve(reserveCount) ;
+    return *this ;
+}
+
+// Getters
+bool Enemy::isCollided() const noexcept {
+    return bCollided ;
+}
+
+
+// Functions
+bool Enemy::init(std::random_device &rd, std::uniform_real_distribution<float> &spawnDist, std::uniform_real_distribution<float> speedDist) {
+    
+    if (!initTextures()) {
+        bLoadFailed = true ;
+        return false ;
+    }
+    
+    // Initializing Random Generator
+    gen.seed(rd()) ;
+    this->spawnDist = spawnDist ;
+    this->speedDist = speedDist ;
+    enemyTypeDist = std::uniform_int_distribution<int>(0, 1) ;
+    flyDistLocation = std::uniform_int_distribution<int>(150, 290) ;
+    
+    fCurrentSpawn = spawnDist(gen) ;
+    return true ;
+}
+
+void Enemy::update(float dt, const SDL_FRect &playerRect) {
+    fSpawnTimer += dt ;
+    
+    if (fSpawnTimer >= fCurrentSpawn) {
+        fCurrentSpawn = spawnDist(gen) ;
+        fSpawnTimer = 0.f ;
+        
+        int nStartY ;
+        
+        Base::EnemyType type = static_cast<Base::EnemyType>(enemyTypeDist(gen)) ;
+        if (type == Base::EnemyType::FLY) {
+            nStartY = flyDistLocation(gen) ;
+            nTotalFrame = FLY_FRAMES ;
+        } else if (type == Base::EnemyType::GROUND) {
+            nTotalFrame = GROUND_FRAMES ;
+        }
+        
+        enemies.push_back({(float) START_POINT, (float) nStartY, speedDist(gen), type, nTotalFrame}) ;
+    }
+    
+    for (auto &enemy : enemies) {
+        enemy.x -= (enemy.velocity * dt) ;
+        if (enemy.x < -W_FRAME) {
+            enemy.bAlive = false ;
+        }
+        
+        
+    }
+    
+    auto it = enemies.begin() ;
+    while (it != enemies.end()) {
+        if (!it->bAlive) {
+            it = enemies.erase(it) ;
+        } else {
+            ++it ;
+        }
+    }
+    
+    animate(dt) ;
+    checkCollision(playerRect) ;
+}
+
+void Enemy::render() {
+    for (auto &enemy : enemies) {
+        switch (enemy.type) {
+            
+            case Base::EnemyType::GROUND: {
+                enemy.y = GROUND_Y ;
+                currentTexture = enemyGroundTex ;
+                break ;
+            }
+            
+            case Base::EnemyType::FLY: {
+                currentTexture = enemySkyTex ;
+                break ;
+            }
+            
+            [[unlikely]] default: {
+                SDL_Log("Unexpected Enum Type\n\tNumber: %d\n\t[%s]\n", static_cast<int>(enemy.type), __FUNCTION__) ;
+            }
+        }
+        
+        dstRect.x = enemy.x ;
+        dstRect.y = enemy.y ;
+        srcRect.x = enemy.xSource ;
+        srcRect.y = enemy.ySource ;
+        SDL_FRect enemyRCollide = {enemy.x, enemy.y, (float) W_FRAME * 1.5f, (float) H_FRAME * 1.5f} ;
+        enemyRCollide.x += ((W_FRAME / 2.f) * 1.5f) - 27.f ;
+        enemyRCollide.w -= ((H_FRAME / 2.f) * 2.f) + 22.f ;
+        enemyRCollide.y += ((W_FRAME / 2.f) * 1.5f) - 20.f ;
+        enemyRCollide.h -= ((H_FRAME / 2.f) * 2.f) + 26.f ;
+        SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ; ;
+    }
+}
+
+void Enemy::cleanAll() {
+    enemies.clear() ;
+    bCollided = false ;
+}
+
+
 // Background Class
 
 // Constructor
@@ -195,9 +415,6 @@ Player::~Player() {
     }
 }
 
-
-// Getters
-
 // Setters
 Player &Player::setRunTexLocation(std::string location) noexcept {
     if (!location.empty()) {
@@ -240,6 +457,25 @@ Player &Player::setRenderer(SDL_Renderer *&renderer) {
     return *this ;
 }
 
+Player &Player::setPlayerStatus(bool alive) noexcept {
+    bAlive = alive ;
+    return *this ;
+}
+
+// Getters
+const SDL_FRect &Player::getPlayerLocation() noexcept {
+    playerRCollision = locationRect ;
+    playerRCollision.x += ((W_FRAME / 2.f) * 1.5f) - 24.f ;
+    playerRCollision.w -= ((H_FRAME / 2.f) * 2.f) + 60.f ;
+    playerRCollision.y += ((W_FRAME / 2.f) * 1.5f) - 26.f ;
+    playerRCollision.h -= ((H_FRAME / 2.f) * 1.5f) + 4.f ;
+    
+    return playerRCollision ;
+}
+
+bool Player::isAlive() noexcept {
+    return bAlive ;
+}
 
 // Functions
 void Player::jump(float dt) {
@@ -282,7 +518,6 @@ void Player::update(float dt) {
     // Physics Gravity Player
     if (pStatus.bJump) {
         locationRect.y += fPlayerGravity * dt ;
-        
         fPlayerGravity += fGravity * dt * 1.15f;
     }
     
@@ -337,6 +572,26 @@ void Player::start() {
     pStatus.bIdle = false ;
     
     // Gravity reset
+    fPlayerGravity = 0.f ;
+    
+    // Timer Animation Reset
+    fTimer = 0.f ;
+    nCurrentFrame = 0 ;
+    nFrameCount = 0 ;
+    
+    // Player Rect Reset
+    sourceRect.x = 0 ;
+    sourceRect.y = 0 ;
+    locationRect.x = 100 ;
+    locationRect.y = GROUND_Y ;
+}
+
+void Player::reset() {
+    pStatus.bIdle = true ;
+    pStatus.bRun = false ;
+    pStatus.bJump = false ;
+    pStatus.bDeath = false ;
+    
     fPlayerGravity = 0.f ;
     
     // Timer Animation Reset
