@@ -9,7 +9,7 @@
 
 ---
 
-What is **RunWick**?🤔 :
+What is **RunWick**?🤔 : <br>
 **RunWick** or **Run While I Can** is a pixel-art endless platformer game that a knight just runs. Yes, exactly! He just runs… well, he also jumps!
 A tired knight who just runs for avoid enemies in his path, to reach somewhere!, while flying eyes and goblins trying to stop him. See [features](#features) to see what's been implemented!
 
@@ -153,5 +153,5 @@ USDT (TRC-20 / TRON Network): `TEmLa811z3k2jsjpPuxr3MnFoQsGg8kkbX`
 
 <a id="download"></a>
 ## 🌐 Download
-You can access the latest version of game in [Releases](https://github.com/SalaxDev/cpp-runwick/releases/latest)
+You can access the latest version of game in [Releases](https://github.com/SalaxDev/cpp-runwick/releases/latest) <br>
 Consider [Support](#donation) me if you like the game!
