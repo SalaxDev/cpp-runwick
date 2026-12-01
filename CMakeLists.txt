@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(RUNWICK_PROJECT LANGUAGES CXX VERSION 0.1.0)
+project(RUNWICK_PROJECT LANGUAGES CXX VERSION 1.0.0)
 
 # Initial Settings
 set(CMAKE_CXX_STANDARD 20)
