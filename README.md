@@ -147,8 +147,13 @@ RunWick relies on SDL3 libraries and SDL3 related libraries :
 <a id="roadmap"></a>
 ## 🗺️ Roadmap
 
-+ What are planned to be added:
++ What's planned to be added:
+  - Music background with SDL3_mixer 
+  - Ability to attack enemies
+  - Ability of falling faster when jumping for player
+  - Add score count of high score and previous score
 
+Don't see the feature you want in the list? Check out [discussion](https://github.com/SalaxDev/cpp-runwick/discussions)!
 
 <a id="limitations"></a>
 ## ♦️ Limitations
