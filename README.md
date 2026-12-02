@@ -1,4 +1,4 @@
-<div align=center>
+<div align="center">
 
 # cpp-runwick
 ### An endless platformer game created using C++ and SDL3 🎮
@@ -14,31 +14,32 @@ What is **RunWick**?🤔 : <br>
 A tired knight who just runs for avoid enemies in his path, to reach somewhere!, while flying eyes and goblins trying to stop him. See [features](#features) to see what's been implemented!
 
 
-<table>
-  <tr>
-    <th colspan="2" align=center>Quick access</th>
-  </tr>
-  <tr>
-    <td><a href="#features">Features</a></td>
-    <td><a href="#dependencies">Dependencies</a></td>
-  </tr>
-  <tr>
-    <td><a href="#prerequisites">Prerequisites</a></td>
-    <td><a href="#roadmap">Roadmap</a></td>
-  </tr>
-  <tr>
-    <td><a href="#build">How to Build?</a></td>
-    <td><a href="#limitations">Limitations</a></td>
-  </tr>
-  <tr>
-    <td><a href="#play">How to Play?</a></td>
-    <td><a href="#download">Download</a></td>
-  </tr>
-  
-  <tr>
-    <td colspan="2" align=center><a href="#donation">Donation</a></td>
-  </tr>
-</table>
+<div align="center">
+  <table>
+    <tr>
+      <th colspan="2">Quick access</th>
+    </tr>
+    <tr>
+      <td><a href="#features">Features</a></td>
+      <td><a href="#dependencies">Dependencies</a></td>
+    </tr>
+    <tr>
+      <td><a href="#prerequisites">Prerequisites</a></td>
+      <td><a href="#roadmap">Roadmap</a></td>
+    </tr>
+    <tr>
+      <td><a href="#build">How to Build?</a></td>
+      <td><a href="#limitations">Limitations</a></td>
+    </tr>
+    <tr>
+      <td><a href="#play">How to Play?</a></td>
+      <td><a href="#download">Download</a></td>
+    </tr>
+    <tr>
+      <td colspan="2"><a href="#donation">Donation</a></td>
+    </tr>
+  </table>
+</div>
 
 
 
