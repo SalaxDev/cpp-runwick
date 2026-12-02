@@ -1,7 +1,7 @@
 <div align="center">
 
 # cpp-runwick
-### An endless platformer game created using C++ and SDL3 🎮
+### An endless platformer game created using C++20 and SDL3 🎮
 
 <img src="assets/RunWick-1.0.0.webp" alt="RunWick-1.0.0 preview" width="800">
 
@@ -10,8 +10,8 @@
 ---
 
 What is **RunWick**?🤔 : <br>
-**RunWick** or **Run While I Can** is a pixel-art endless platformer game that a knight just runs. Yes, exactly! He just runs… well, he also jumps!
-A tired knight who just runs for avoid enemies in his path, to reach somewhere!, while flying eyes and goblins trying to stop him. See [features](#features) to see what's been implemented!
+**RunWick** or **Run While I Can** is a pixel-art endless platformer where a knight just runs. Yes, exactly! He just runs… well, he also jumps!
+A tired knight who just runs to avoid enemies in his path, to reach somewhere!, while flying eyes and goblins trying to stop him. See [features](#features) to see what's been implemented!
 
 
 <div align="center">
@@ -106,7 +106,7 @@ A tired knight who just runs for avoid enemies in his path, to reach somewhere!,
 - GNU G++ (15 or later) <br>
 - Clang++ (17 or later) <br>
 ### Others :
-- C++ <br>
+- C++20 or later <br>
 - Cmake (3.19 or higher) <br>
 
 <a id="build"></a>
@@ -126,7 +126,7 @@ A tired knight who just runs for avoid enemies in his path, to reach somewhere!,
 ## 🎮 Play
 
 - Installation :
-  + Download the [pre-built game](#download) or [build it manually][#build]
+  + Download the [pre-built game](#download) or [build it manually](#build)
   + Extract the Zip
   + Inside the folder, look for RUNWICK.exe and run it
   + Enjoy the game!
