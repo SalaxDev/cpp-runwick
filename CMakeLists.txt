@@ -95,7 +95,7 @@ else()
 endif()
 
 find_package(SDL3_mixer CONFIG QUIET)
-if (SDL3_ttf_FOUND)
+if (SDL3_mixer_FOUND)
     message(STATUS "Found SDL3_mixer at: ${SDL3_mixer_DIR}")
 else()
     message(STATUS "SDL3_mixer not found on system - downloading from source")
@@ -103,9 +103,9 @@ else()
     set(SDL3_mixer_TAG "release-3.2.4")
     
     FetchContent_Declare(
-        SDL3_ttf
+        SDL3_mixer
         GIT_REPOSITORY  https://github.com/libsdl-org/SDL_mixer.git
-        GIT_TAG         ${SDL3_ttf_TAG}
+        GIT_TAG         ${SDL3_mixer_TAG}
         GIT_SHALLOW TRUE
     )
     
@@ -116,7 +116,7 @@ else()
     set(SDL_MIXER_EXAMPLES        OFF CACHE BOOL "" FORCE)
     set(SDL_MIXER_INSTALL         OFF CACHE BOOL "" FORCE)
     
-    FetchContent_MakeAvailable(SDL3_ttf)
+    FetchContent_MakeAvailable(SDL3_mixer)
 endif()
 
 # Add Source files Using GLOB
@@ -145,6 +145,7 @@ target_link_libraries(runwick PRIVATE
     SDL3::SDL3
     SDL3_image::SDL3_image
     SDL3_ttf::SDL3_ttf
+    SDL3_mixer::SDL3_mixer
 )
 
 # Custom Command for copying Libraries
