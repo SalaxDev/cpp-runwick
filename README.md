@@ -71,23 +71,25 @@ A tired knight who just runs for avoid enemies in his path, to reach somewhere!,
 
   <p>
   
-  - Windows:
-    + OS: Windows 7 SP1 64 bit or higher  <br>
-    + CPU: Intel Core i3 2100 2 core 4 thread or higher <br>
-    + GPU: GeForce 210/Intel HD Graphics 2000 or higher (optional, but recommended) <br>
-    + RAM: 2GB  <br>
-    + Storage = 64MB free space <br>
-    + VRAM: 128MB or higher <br>
-    + Target: 720p@60FPS <br>
+  - **Windows**:
+  
+    - **Minimum**:
+      + *OS: Windows 7 SP1 64 bit or higher*<br>
+      + *CPU: Intel Core i3 2100 2 core 4 thread or higher*<br>
+      + *GPU: GeForce 210/Intel HD Graphics 2000 or higher (optional, but recommended)*<br>
+      + *RAM: 2GB*<br>
+      + *Storage = 64MB free space*<br>
+      + *VRAM: 128MB or higher*<br>
+      + *Target: 720p@60FPS*<br>
 
-  - Recommended:
-    + *OS: Windows 10 64 bit or higher*<br>
-    + *CPU: Intel Core i3 3210 2 core 4 thread or higher*<br>
-    + *GPU: GeForce 510/Intel HD Graphics 2500 or higher*<br>
-    + *RAM: 4GB*<br>
-    + *Storage = 64MB free space HDD*<br>
-    + *VRAM: 1GB or higher*<br>
-    + *Target: 1080p@120FPS*<br>
+    - **Recommended**:
+      + *OS: Windows 10 64 bit or higher*<br>
+      + *CPU: Intel Core i3 3210 2 core 4 thread or higher*<br>
+      + *GPU: GeForce 510/Intel HD Graphics 2500 or higher*<br>
+      + *RAM: 4GB*<br>
+      + *Storage = 64MB free space HDD*<br>
+      + *VRAM: 1GB or higher*<br>
+      + *Target: 1080p@120FPS*<br>
   
   </p>
 </details>
@@ -109,6 +111,15 @@ A tired knight who just runs for avoid enemies in his path, to reach somewhere!,
 <a id="build"></a>
 ## 🔨 Build
 
+- **Instruction of how to build RunWick** :
+  + Get the source :
+    - `git clone https://github.com/SalaxDev/cpp-runwick.git`
+    - `cd cpp-runwick`
+  + Building :
+    - `cmake -B build -S . -DCMAKE_BUILD_TYPE=Release`
+    - `cmake --build build`
+> Built binaries are located in `bin` directory after the build. <br>
+> Let me know if you encounter any [issues](https://github.com/SalaxDev/cpp-runwick/issues/new/choose) about building it.
 
 <a id="play"></a>
 ## 🎮 Play
@@ -136,11 +147,18 @@ RunWick relies on SDL3 libraries and SDL3 related libraries :
 <a id="roadmap"></a>
 ## 🗺️ Roadmap
 
++ What are planned to be added:
 
 
 <a id="limitations"></a>
 ## ♦️ Limitations
 
+### Pre-built releases for other OS(Linux, MacOS) :
+Unfortunately, there's no available release for **Linux** and **MacOS** yet.
+Other users may consider [building](#build) it by themselves.
+
+### Unsigned pre-built releases :
+Releases are not **signed** and might be flagged by Anti-virus. If that happens, consider excluding the RunWick folder, or [build](#build) the program
 
 <a id="donation"></a>
 ## 💲 Donation
@@ -153,5 +171,8 @@ USDT (TRC-20 / TRON Network): `TEmLa811z3k2jsjpPuxr3MnFoQsGg8kkbX`
 
 <a id="download"></a>
 ## 🌐 Download
-You can access the latest version of game in [Releases](https://github.com/SalaxDev/cpp-runwick/releases/latest) <br>
+
+You can access the latest version of game in [Releases](https://github.com/SalaxDev/cpp-runwick/releases/latest)
 Consider [Support](#donation) me if you like the game!
+> [!NOTE]
+> Pre-built program might be flagged by anti-virus, check out [Limitations](#limitations)
