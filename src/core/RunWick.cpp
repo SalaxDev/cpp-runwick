@@ -4,6 +4,12 @@
 #include <SDL3_mixer/SDL_mixer.h>
 
 // Private Functions
+// Track Callback
+// Callback Functions
+void trackCallback(void *userdata, MIX_Track *track) {
+    MIX_PlayTrack(track, 0) ;
+}
+
 // Initialization
 bool RunWick::initWindow() {
     if (bInitFailed) return false ;
@@ -169,6 +175,41 @@ bool RunWick::initFont() {
     overMsgRect = {(wnd_w - text_w) / 2.f, ((wnd_h - text_h) / 2.f) - 45.f, text_w, text_h} ;
     return true ;
 }
+// Audio Initialization
+bool RunWick::initAudio() {
+    mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr) ;
+    if (!mixer) {
+        SDL_Log("Failed to load Mixer [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    audio_mainTheme = MIX_LoadAudio(mixer, "./data/audio/music/Pineapple Under The Sea.ogg", false) ;
+    if (!audio_mainTheme) {
+        SDL_Log("Failed to load audio [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    
+    
+    track = MIX_CreateTrack(mixer) ;
+    if (!track) {
+        SDL_Log("Failed to load track [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    if (!MIX_SetTrackAudio(track, audio_mainTheme)) {
+        SDL_Log("Failed to set audio to track [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Setting Callback for main theme music
+    if (!MIX_SetTrackStoppedCallback(track, trackCallback, NULL)) {
+        SDL_Log("Failed to set callback function [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    return true ;
+}
 
 // Events
 void RunWick::updateEvent(float dt) {
@@ -209,6 +250,7 @@ void RunWick::updateEvent(float dt) {
             default: break ;
         }
     }
+    
     
     now = SDL_GetTicksNS() ;
     dt = (now - last) / 1'000'000'000.f ;
@@ -277,13 +319,25 @@ void RunWick::logError(const char *cause, bool getSDLError) {
 
 // Constructor
 RunWick::RunWick(const WindowSettings windowSettings) : sWindow(windowSettings) {
-    
-    printf("sWindow:\nWidth: %u\nHeight: %u\nName: %s\nFPS: %d\n", sWindow.nWidth, sWindow.nHeight, sWindow.name.c_str(), sWindow.nDefaultFPS) ;
-    
 }
 
 // Destructor
 RunWick::~RunWick() {
+    
+    if (track) {
+        MIX_DestroyTrack(track) ;
+        track = nullptr ;
+    }
+    
+    if (audio_mainTheme) {
+        MIX_DestroyAudio(audio_mainTheme) ;
+        audio_mainTheme = nullptr ;
+    }
+    
+    if (mixer) {
+        MIX_DestroyMixer(mixer) ;
+    }
+    
     if (overMsgTex) {
         SDL_DestroyTexture(overMsgTex) ;
         overMsgTex = nullptr ;
@@ -313,6 +367,7 @@ RunWick::~RunWick() {
         wnd = nullptr ;
     }
     
+    MIX_Quit() ;
     TTF_Quit() ;
     SDL_Quit() ;
 }
@@ -346,6 +401,10 @@ void RunWick::init() {
         bNoAudio = true ;
     }
     
+    if (!bNoAudio && !MIX_Init()) {
+        SDL_Log("Failed to initialize SDL3_Mixer [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+    }
+    
     if (!TTF_Init()) {
         SDL_Log("Failed to Initialize TTF! [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         bInitFailed = true ;
@@ -371,6 +430,10 @@ void RunWick::init() {
         bInitFailed = true ;
     }
     
+    if (!bNoAudio && !initAudio()) {
+        bNoAudio = true ;
+    }
+    
     bInited = true ;
     return ;
 }
@@ -390,6 +453,12 @@ void RunWick::run() {
     
     bg.setGroundSize(sWindow.nWidth, sWindow.nHeight) ;
     bg.setSkySize(sWindow.nWidth, sWindow.nHeight) ;
+    if (!bNoAudio) {
+        if (!MIX_PlayTrack(track, 0)) {
+            SDL_Log("Something happened playing audio [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+            bNoAudio = true ;
+        }
+    }
     last = SDL_GetTicksNS() ;
     while(bRunning) [[likely]] {
         updateEvent(dt) ;
