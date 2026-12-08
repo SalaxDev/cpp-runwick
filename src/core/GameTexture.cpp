@@ -371,6 +371,20 @@ void Player::animate(float dt) {
     }
 }
 
+void Player::playJumpSound() {
+    if (!bNoAudio) {
+        if (MIX_GetTrackAudio(track) != audio_jump) {
+            MIX_SetTrackAudio(track, audio_jump) ;
+        }
+        
+        if (MIX_GetTrackGain(track) != audio_volume) {
+            MIX_SetTrackGain(track, audio_volume) ;
+        }
+        
+        MIX_PlayTrack(track, 0) ;
+    }
+}
+
 // Helper
 void Player::setDefaultTex(SDL_Texture *&tex, const int &frame_count) {
     if (currentTex == tex) [[likely]] {
@@ -416,6 +430,8 @@ Player::~Player() {
 }
 
 // Setters
+
+// Texture Setters
 Player &Player::setRunTexLocation(std::string location) noexcept {
     if (!location.empty()) {
         runTexLoc = location ;
@@ -452,13 +468,50 @@ Player &Player::setIdleTexLocation(std::string location) noexcept {
     return *this ;
 }
 
-Player &Player::setRenderer(SDL_Renderer *&renderer) {
+
+Player &Player::setRenderer(SDL_Renderer *&renderer) noexcept {
     rnd = renderer ;
     return *this ;
 }
 
 Player &Player::setPlayerStatus(bool alive) noexcept {
     bAlive = alive ;
+    return *this ;
+}
+
+// Audio Setters
+
+Player &Player::setPlayAudio(bool playAudio) noexcept {
+    bNoAudio = playAudio ;
+    return *this ;
+}
+
+Player &Player::setMixerAudio(MIX_Mixer *&mixer) noexcept {
+    if (!mixer) {
+        SDL_Log("Provided mixer is null [%s]", __FUNCTION__) ;
+        return *this ;
+    }
+    this->mixer = mixer ;
+    return *this ;
+}
+
+Player &Player::setAudioJumpLocation(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    audio_jumpLocation = location ;
+    return *this ;
+}
+
+Player &Player::setAudioVolume(const float volume) noexcept {
+    if (volume < 0.f) {
+        SDL_Log("Can't assign negative volume [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    audio_volume = volume ;
     return *this ;
 }
 
@@ -480,6 +533,7 @@ bool Player::isAlive() noexcept {
 // Functions
 void Player::jump(float dt) {
     fPlayerGravity = -710.f ;
+    playJumpSound() ;
 }
 
 void Player::render() {
@@ -562,6 +616,39 @@ bool Player::initTextures() {
         return false ;
     }
     
+    return true ;
+}
+
+bool Player::initAudio() {
+    if (bNoAudio) {
+        return false ;
+    }
+    
+    if (!mixer) {
+        SDL_Log("mixer is null, call Player::setMixerAudio()\n") ;
+        return false ;
+    }
+    
+    if (audio_jumpLocation.empty()) {
+        SDL_Log("Provided audio jump location is empty\n") ;
+        return false ;
+    }
+    
+    audio_jump = MIX_LoadAudio(mixer, audio_jumpLocation.c_str(), false) ;
+    if (!audio_jump) {
+        SDL_Log("Failed to load audio jump! [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    track = MIX_CreateTrack(mixer) ;
+    if (!track) {
+        SDL_Log("Failed to create track! [%s], %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    if (!MIX_SetTrackAudio(track, audio_jump)) {
+        SDL_Log("Failed to set audio in track [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+    }
     return true ;
 }
 
