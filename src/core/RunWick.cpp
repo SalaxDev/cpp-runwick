@@ -72,6 +72,14 @@ bool RunWick::initPlayer() {
         return false ;
     }
     
+    if (!bNoAudio) {
+        player.setAudioJumpLocation("./data/audio/effects/jump/jump1.ogg")
+            .setMixerAudio(mixer) ;
+        if (!player.initAudio()) {
+            player.setPlayAudio(false) ;
+        }
+        player.setAudioVolume(0.1f) ;
+    }
     return true ;
 }
 
@@ -189,8 +197,6 @@ bool RunWick::initAudio() {
         return false ;
     }
     
-    
-    
     track = MIX_CreateTrack(mixer) ;
     if (!track) {
         SDL_Log("Failed to load track [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
@@ -207,6 +213,8 @@ bool RunWick::initAudio() {
         SDL_Log("Failed to set callback function [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
+    
+    MIX_SetTrackGain(track, 0.5f) ;
     
     return true ;
 }
@@ -414,6 +422,10 @@ void RunWick::init() {
         bInitFailed = true ;
     }
     
+    if (!bNoAudio && !initAudio()) {
+        bNoAudio = true ;
+    }
+    
     if (!initPlayer()) {
         bInitFailed = true ;
     }
@@ -430,9 +442,6 @@ void RunWick::init() {
         bInitFailed = true ;
     }
     
-    if (!bNoAudio && !initAudio()) {
-        bNoAudio = true ;
-    }
     
     bInited = true ;
     return ;
