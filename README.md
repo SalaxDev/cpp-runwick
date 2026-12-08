@@ -36,6 +36,9 @@ A tired knight who just runs to avoid enemies in his path, to reach somewhere!, 
       <td><a href="#download">Download</a></td>
     </tr>
     <tr>
+      <td colspan="2"><a href="#credits">Credits</a></td>
+    </tr>
+    <tr>
       <td colspan="2"><a href="#donation">Donation</a></td>
     </tr>
   </table>
@@ -148,11 +151,15 @@ RunWick relies on SDL3 libraries and SDL3 related libraries :
 <a id="roadmap"></a>
 ## 🗺️ Roadmap
 
-+ What's planned to be added:
-  - Music background with SDL3_mixer 
-  - Ability to attack enemies
-  - Ability of falling faster when jumping for player
-  - Add score count of high score and previous score
+- What's planned to be added:
+  + [x] Add music background with SDL3_mixer (done)
+  + [ ] Add jump & walk sound effects
+  + [ ] Add UI
+  + [ ] Add Credits & Settings section
+  + [ ] Add score count of high score and previous score
+  + [ ] Change background image to better images
+  + [ ] Ability to attack enemies
+  + [ ] Ability of falling faster when jumping for player
 
 Don't see the feature you want in the list? Check out [discussion](https://github.com/SalaxDev/cpp-runwick/discussions)!
 
@@ -174,6 +181,26 @@ The game remains free and open-source. However, building it from scratch in a lo
 If you enjoy the game or would like to support the project, please consider making a donation. Thank you for your support! ❤️
 
 USDT (TRC-20 / TRON Network): `TEmLa811z3k2jsjpPuxr3MnFoQsGg8kkbX`
+
+<a id="credits"></a>
+## ✨ Credits
+
+- Fonts :
+  + [KaushanScript-Regular](./data/fonts/KaushanScript-Regular.otf) - [License](./data/fonts/OFL_KaushanScript-Regular.txt)
+
+- Sprites :
+  + Player :
+    - [Knight sprite](./data/character/knight) by [aamatniekss (itch.io)](https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character/devlog/301312/free-pack-fantasy-knight)
+  + Enemy :
+    - [Flying eye](./data/enemy/flying_eye/fly.png) by [LuizMelo (itch.io)](https://luizmelo.itch.io)
+    - [Goblin](./data/enemy/goblin/Run.png) by [LuizMelo (itch.io)](https://luizmelo.itch.io/)
+
+- Audio :
+  + SFX :
+    - [Player jump](data/audio/effects/jump/jump1.ogg) by [Kenney](https://kenney.nl)
+  + Music :
+    - [Pineapple Under The Sea](./data/audio/music/Pineapple%20Under%20The%20Sea.ogg) by [Cozy tunes](https://pizzadoggy.itch.io/cozy-tunes)
+  
 
 <a id="download"></a>
 ## 🌐 Download
