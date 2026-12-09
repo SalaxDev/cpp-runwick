@@ -74,6 +74,7 @@ bool RunWick::initPlayer() {
     
     if (!bNoAudio) {
         player.setAudioJumpLocation("./data/audio/effects/jump/jump1.ogg")
+            .setAudioWalkLocation("./data/audio/effects/walk/footstep_carpet_000.ogg")
             .setMixerAudio(mixer) ;
         if (!player.initAudio()) {
             player.setPlayAudio(false) ;
