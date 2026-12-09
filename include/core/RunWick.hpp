@@ -4,6 +4,7 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_mixer/SDL_mixer.h>
 
 
 #include "GameTexture.hpp"
@@ -34,6 +35,11 @@ private:
     // SDL3 Variables
     SDL_Window *wnd = nullptr ;
     SDL_Renderer *rnd = nullptr ;
+    
+    // SDL3 Mixer Variables
+    MIX_Mixer *mixer = nullptr ;
+    MIX_Track *track = nullptr ;
+    MIX_Audio *audio_mainTheme = nullptr ;
     
     // Fonts
     TTF_Font *font = nullptr ;
@@ -69,8 +75,11 @@ private:
     bool initEnemy() ; // Enemy Initialization
     bool initBackground() ; // Background Variables Initialization
     bool initFont() ; // Font Initialization
+    bool initAudio() ; // Audio Initialization
     void updateEvent(float dt) ; // Events
     void updateRender() ;
+    
+    
     
     // Loggers
     void msgShow(MsgStats state, const char *message, const char *title) ;

@@ -36,6 +36,9 @@ A tired knight who just runs to avoid enemies in his path, to reach somewhere!, 
       <td><a href="#download">Download</a></td>
     </tr>
     <tr>
+      <td colspan="2"><a href="#credits">Credits</a></td>
+    </tr>
+    <tr>
       <td colspan="2"><a href="#donation">Donation</a></td>
     </tr>
   </table>
@@ -75,22 +78,22 @@ A tired knight who just runs to avoid enemies in his path, to reach somewhere!, 
   - **Windows**:
   
     - **Minimum**:
-      + *OS: Windows 7 SP1 64 bit or higher*<br>
-      + *CPU: Intel Core i3 2100 2 core 4 thread or higher*<br>
-      + *GPU: GeForce 210/Intel HD Graphics 2000 or higher (optional, but recommended)*<br>
-      + *RAM: 2GB*<br>
-      + *Storage = 64MB free space*<br>
-      + *VRAM: 128MB or higher*<br>
-      + *Target: 720p@60FPS*<br>
+      + *OS: Windows 7 SP1 64 bit or higher*
+      + *CPU: Intel Core i3 2100 2 core 4 thread or higher*
+      + *GPU: GeForce 210/Intel HD Graphics 2000 or higher (optional, but recommended)*
+      + *RAM: 2GB*
+      + *Storage = 64MB free space*
+      + *VRAM: 128MB or higher*
+      + *Target: 720p@60FPS*
 
     - **Recommended**:
-      + *OS: Windows 10 64 bit or higher*<br>
-      + *CPU: Intel Core i3 3210 2 core 4 thread or higher*<br>
-      + *GPU: GeForce 510/Intel HD Graphics 2500 or higher*<br>
-      + *RAM: 4GB*<br>
-      + *Storage = 64MB free space HDD*<br>
-      + *VRAM: 1GB or higher*<br>
-      + *Target: 1080p@120FPS*<br>
+      + *OS: Windows 10 64 bit or higher*
+      + *CPU: Intel Core i3 3210 2 core 4 thread or higher*
+      + *GPU: GeForce 510/Intel HD Graphics 2500 or higher*
+      + *RAM: 4GB*
+      + *Storage = 64MB free space HDD*
+      + *VRAM: 1GB or higher*
+      + *Target: 1080p@120FPS*
   
   </p>
 </details>
@@ -148,11 +151,16 @@ RunWick relies on SDL3 libraries and SDL3 related libraries :
 <a id="roadmap"></a>
 ## 🗺️ Roadmap
 
-+ What's planned to be added:
-  - Music background with SDL3_mixer 
-  - Ability to attack enemies
-  - Ability of falling faster when jumping for player
-  - Add score count of high score and previous score
+- What's planned to be added:
+  + [x] Add music background with SDL3_mixer (done)
+  + [x] Add jump & walk sound effects
+  + [ ] Add UI
+  + [ ] Add Credits & Settings section
+  + [ ] Add score count of high score and previous score
+  + [ ] Change background image to better images
+  + [ ] Ability to attack enemies
+  + [ ] Ability of falling faster when jumping for player
+  + [ ] Death animation
 
 Don't see the feature you want in the list? Check out [discussion](https://github.com/SalaxDev/cpp-runwick/discussions)!
 
@@ -166,6 +174,12 @@ Other users may consider [building](#build) it by themselves.
 ### Unsigned pre-built releases :
 Releases are not **signed** and might be flagged by Anti-virus. If that happens, consider excluding the RunWick folder, or [build](#build) the program
 
+### Some of the features may be experimental :
+Features such :
+- No audio functionality
+- Software rendering (without GPU)
+Might not work as expected. If that happens, let me know in [issues](https://github.com/SalaxDev/cpp-runwick/issues) and I'll fix it.
+
 <a id="donation"></a>
 ## 💲 Donation
 
@@ -174,6 +188,26 @@ The game remains free and open-source. However, building it from scratch in a lo
 If you enjoy the game or would like to support the project, please consider making a donation. Thank you for your support! ❤️
 
 USDT (TRC-20 / TRON Network): `TEmLa811z3k2jsjpPuxr3MnFoQsGg8kkbX`
+
+<a id="credits"></a>
+## ✨ Credits
+
+- Fonts :
+  + [KaushanScript-Regular](./data/fonts/KaushanScript-Regular.otf) - [License](./data/fonts/OFL_KaushanScript-Regular.txt)
+
+- Sprites :
+  + Player :
+    - [Knight sprite](./data/character/knight) by [aamatniekss (itch.io)](https://aamatniekss.itch.io/fantasy-knight-free-pixelart-animated-character/devlog/301312/free-pack-fantasy-knight)
+  + Enemy :
+    - [Flying eye](./data/enemy/flying_eye/fly.png) by [LuizMelo (itch.io)](https://luizmelo.itch.io)
+    - [Goblin](./data/enemy/goblin/Run.png) by [LuizMelo (itch.io)](https://luizmelo.itch.io/)
+
+- Audio :
+  + SFX :
+    - [Player jump](data/audio/effects/jump/jump1.ogg) by [Kenney](https://kenney.nl)
+  + Music :
+    - [Pineapple Under The Sea](./data/audio/music/Pineapple%20Under%20The%20Sea.ogg) by [Cozy tunes](https://pizzadoggy.itch.io/cozy-tunes)
+  
 
 <a id="download"></a>
 ## 🌐 Download
