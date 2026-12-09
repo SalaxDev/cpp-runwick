@@ -202,13 +202,19 @@ namespace RW {
         // Sound Variables
         MIX_Mixer *mixer = nullptr ;
         MIX_Audio *audio_jump = nullptr ;
+        MIX_Audio *audio_walk = nullptr ;
         MIX_Track *track = nullptr ;
         
         // Audio Locations
         std::string audio_jumpLocation ;
+        std::string audio_walkLocation ;
         
         // Audio Volume
-        float audio_volume = 1.0f ;
+        float audio_volume = 0.8f ;
+        
+        // Audio Timer
+        const float AUDIO_TIMER = 0.38f ;
+        float fAudio_timer = 0.0f ;
         
         // SDL Variables
         SDL_Renderer *rnd = nullptr ;
@@ -232,6 +238,7 @@ namespace RW {
         // Functions
         void animate(float dt) ;
         void playJumpSound() ;
+        void playWalkSound(const float dt) ;
         
         // Helper
         void setDefaultTex(SDL_Texture *&tex, const int &frame_count) ;
@@ -244,7 +251,7 @@ namespace RW {
         
         // Setters
         
-        // Texture Setters
+        // Texture Locations
         Player &setRunTexLocation(std::string location) noexcept ;
         Player &setJumpTexLocation(std::string location) noexcept ;
         Player &setJumpFallTexLocation(std::string location) noexcept ;
@@ -256,9 +263,11 @@ namespace RW {
         // Audio Setters
         Player &setPlayAudio(bool playAudio) noexcept ;
         Player &setMixerAudio(MIX_Mixer *&mixer) noexcept ;
-        Player &setAudioJumpLocation(std::string location) noexcept ;
         Player &setAudioVolume(const float volume) noexcept ;
         
+        // Audio Locations
+        Player &setAudioJumpLocation(std::string location) noexcept ;
+        Player &setAudioWalkLocation(std::string location) noexcept ;
         
         // Getters
         const SDL_FRect &getPlayerLocation() noexcept ;

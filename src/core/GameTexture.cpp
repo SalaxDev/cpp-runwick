@@ -377,11 +377,31 @@ void Player::playJumpSound() {
             MIX_SetTrackAudio(track, audio_jump) ;
         }
         
-        if (MIX_GetTrackGain(track) != audio_volume) {
+        if (MIX_GetTrackGain(track) != audio_volume) [[unlikely]] {
             MIX_SetTrackGain(track, audio_volume) ;
         }
         
         MIX_PlayTrack(track, 0) ;
+    }
+}
+
+void Player::playWalkSound(const float dt) {
+    if (!bNoAudio) {
+        fAudio_timer += dt ;
+        
+        if (fAudio_timer >= AUDIO_TIMER) {
+            fAudio_timer = 0.f ;
+            
+            if (MIX_GetTrackAudio(track) != audio_walk) {
+                MIX_SetTrackAudio(track, audio_walk) ;
+            }
+            
+            if (MIX_GetTrackGain(track) != audio_volume + 0.1f) [[unlikely]] {
+                MIX_SetTrackGain(track, audio_volume + 0.1f) ;
+            }
+            
+            MIX_PlayTrack(track, 0) ;
+        }
     }
 }
 
@@ -408,6 +428,21 @@ Player::Player(SDL_Renderer *rnd, std::string runTexLocation, std::string jumpTe
 
 // Destructor
 Player::~Player() {
+    if (track) {
+        MIX_DestroyTrack(track) ;
+        track = nullptr ;
+    }
+    
+    if (audio_jump) {
+        MIX_DestroyAudio(audio_jump) ;
+        audio_jump = nullptr ;
+    }
+    
+    if (audio_walk) {
+        MIX_DestroyAudio(audio_walk) ;
+        audio_walk = nullptr ;
+    }
+    
     if (runTex) {
         SDL_DestroyTexture(runTex) ;
         runTex = nullptr ;
@@ -495,6 +530,17 @@ Player &Player::setMixerAudio(MIX_Mixer *&mixer) noexcept {
     return *this ;
 }
 
+Player &Player::setAudioVolume(const float volume) noexcept {
+    if (volume < 0.f) {
+        SDL_Log("Can't assign negative volume [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    audio_volume = volume ;
+    return *this ;
+}
+
+// Audio Locations
 Player &Player::setAudioJumpLocation(std::string location) noexcept {
     if (location.empty()) {
         SDL_Log("Provided location is empty [%s]\n", __FUNCTION__) ;
@@ -505,15 +551,16 @@ Player &Player::setAudioJumpLocation(std::string location) noexcept {
     return *this ;
 }
 
-Player &Player::setAudioVolume(const float volume) noexcept {
-    if (volume < 0.f) {
-        SDL_Log("Can't assign negative volume [%s]\n", __FUNCTION__) ;
+Player &Player::setAudioWalkLocation(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is empty [%s]\n", __FUNCTION__) ;
         return *this ;
     }
     
-    audio_volume = volume ;
+    audio_walkLocation = location ;
     return *this ;
 }
+
 
 // Getters
 const SDL_FRect &Player::getPlayerLocation() noexcept {
@@ -559,6 +606,7 @@ void Player::update(float dt) {
         setDefaultTex(idleTex, IDLE_FRAMES) ;
     } else if (pStatus.bRun) {
         setDefaultTex(runTex, RUN_FRAMES) ;
+        playWalkSound(dt) ;
     } else if (pStatus.bJump) {
         if (fPlayerGravity > 0.f) {
             setDefaultTex(jumpFallTex, JUMPFALL_FRAMES) ;
@@ -637,6 +685,12 @@ bool Player::initAudio() {
     audio_jump = MIX_LoadAudio(mixer, audio_jumpLocation.c_str(), false) ;
     if (!audio_jump) {
         SDL_Log("Failed to load audio jump! [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    audio_walk = MIX_LoadAudio(mixer, audio_walkLocation.c_str(), false) ;
+    if (!audio_walk) {
+        SDL_Log("Failed to load audio walk! [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
     
