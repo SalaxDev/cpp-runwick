@@ -126,7 +126,7 @@ set(source_file
     "${FILE_CSD}/src/main.cpp"
     "${FILE_CSD}/src/core/RunWick.cpp"
     "${FILE_CSD}/src/core/GameTexture.cpp"
-    "${FILE_CSD}/src/core/GameUI.cpp"
+#    "${FILE_CSD}/src/core/GameUI.cpp"
 )
 
 message(STATUS "Found *.cpp sources:\n${source_file}")
