@@ -120,7 +120,15 @@ else()
 endif()
 
 # Add Source files Using GLOB
-file(GLOB_RECURSE source_file CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/*")
+set(FILE_CSD ${CMAKE_CURRENT_SOURCE_DIR})
+
+set(source_file
+    "${FILE_CSD}/src/main.cpp"
+    "${FILE_CSD}/src/core/RunWick.cpp"
+    "${FILE_CSD}/src/core/GameTexture.cpp"
+    "${FILE_CSD}/src/core/GameUI.cpp"
+)
+
 message(STATUS "Found *.cpp sources:\n${source_file}")
 # RUNWICK Game Program
 add_executable(runwick
