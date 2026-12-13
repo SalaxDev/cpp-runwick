@@ -18,6 +18,7 @@ namespace RunWick {
         
         // SDL3 Variables
         SDL_Renderer *rnd = nullptr ;
+        SDL_Event *evn = nullptr ;
         
         // Textures
         SDL_Texture *textStart = nullptr ;
@@ -44,13 +45,24 @@ namespace RunWick {
         SDL_Color btn_pressColor = {70, 70, 70, 225} ; ;
         SDL_Color btn_renderColor = btn_baseColor ;
         
+        // Button Size
+        int btnWidth = 150, btnHeight = 80 ;
+        SDL_FRect btnStartRect ; 
+        SDL_FRect btnSettingsRect ; 
+        SDL_FRect btnCreditsRect ; 
+        SDL_FRect btnExitRect ; 
+        
+        
         // Locations
         std::string buttonTextureLocation = nullptr ;
         
         // Font
         TTF_Font *font = nullptr ;
+        int nFontSize = 20 ;
         
         // Private functions
+        bool loadTexts() ;
+        bool loadButtons() ;
     public:
         // Constructor
         UI(SDL_Renderer *rnd = nullptr) ;
@@ -64,6 +76,7 @@ namespace RunWick {
         UI &setFont(TTF_Font *&font) noexcept ;
         UI &setVisibility(bool visible) noexcept ;
         UI &setWindowSize(int width, int height) noexcept ;
+        UI &setEventHandler(SDL_Event *evn) noexcept ;
         
         // Text Setters
         UI &setTextStartString(std::string text) noexcept ;
@@ -71,7 +84,7 @@ namespace RunWick {
         UI &setTextCreditsString(std::string text) noexcept ;
         UI &setTextExitString(std::string text) noexcept ;
         
-        UI &setTextSize(int size) noexcept ;
+        UI &setFontSize(int size) noexcept ;
         
         // Button Texture Setters
         UI &setButtonTextureLocation(std::string location) noexcept ;
@@ -79,10 +92,15 @@ namespace RunWick {
         // UI &setButtonCreditsTextureLocation(std::string location) noexcept ;
         // UI &setButtonExitTextureLocation(std::string location) noexcept ;
         
-        
+        // Button Size Setter
+        UI &setButtonStartRect(SDL_FRect dstrect) noexcept ;
+        UI &setButtonSettingsRect(SDL_FRect dstrect) noexcept ;
+        UI &setButtonCreditsRect(SDL_FRect dstrect) noexcept ;
+        UI &setButtonExitRect(SDL_FRect dstrect) noexcept ;
         
         // Functions
         bool init() ;
+        void update(SDL_Event *evn) ;
         void update() ;
     };
 }
