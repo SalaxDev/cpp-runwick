@@ -215,7 +215,7 @@ void Enemy::render() {
         enemyRCollide.w -= ((H_FRAME / 2.f) * 2.f) + 22.f ;
         enemyRCollide.y += ((W_FRAME / 2.f) * 1.5f) - 20.f ;
         enemyRCollide.h -= ((H_FRAME / 2.f) * 2.f) + 26.f ;
-        SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ; ;
+        SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ;
     }
 }
 
