@@ -45,13 +45,21 @@ namespace RunWick {
         SDL_Color btn_pressColor = {70, 70, 70, 225} ; ;
         SDL_Color btn_renderColor = btn_baseColor ;
         
+        SDL_Color textColor = {255, 255, 255, 255} ;
+        
         // Button Size
         int btnWidth = 150, btnHeight = 80 ;
+        
         SDL_FRect btnStartRect ; 
         SDL_FRect btnSettingsRect ; 
         SDL_FRect btnCreditsRect ; 
         SDL_FRect btnExitRect ; 
         
+        // Text Size
+        SDL_FRect textStartRect ;
+        SDL_FRect textSettingsRect ;
+        SDL_FRect textCreditsRect ;
+        SDL_FRect textExitRect ;
         
         // Locations
         std::string buttonTextureLocation ;
@@ -84,7 +92,13 @@ namespace RunWick {
         UI &setTextCreditsString(std::string text) noexcept ;
         UI &setTextExitString(std::string text) noexcept ;
         
+        UI &setTextStartRect(SDL_FRect rect) noexcept ;
+        UI &setTextSettingsRect(SDL_FRect rect) noexcept ;
+        UI &setTextCreditsRect(SDL_FRect rect) noexcept ;
+        UI &setTextExitRect(SDL_FRect rect) noexcept ;
+        
         UI &setFontSize(int size) noexcept ;
+        UI &openFont(std::string location) noexcept ;
         
         // Button Texture Setters
         UI &setButtonTextureLocation(std::string location) noexcept ;
