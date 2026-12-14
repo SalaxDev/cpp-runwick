@@ -54,7 +54,7 @@ namespace RunWick {
         
         
         // Locations
-        std::string buttonTextureLocation = nullptr ;
+        std::string buttonTextureLocation ;
         
         // Font
         TTF_Font *font = nullptr ;
@@ -100,7 +100,6 @@ namespace RunWick {
         
         // Functions
         bool init() ;
-        void update(SDL_Event *evn) ;
         void update() ;
     };
 }
