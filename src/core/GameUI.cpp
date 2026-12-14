@@ -2,6 +2,117 @@
 
 using namespace RunWick ;
 
+// Private functions
+bool UI::loadTexts() {
+    if (!font) {
+        SDL_Log("Font is null. Attempt to Open font\n") ;
+        font = TTF_OpenFont("data/fonts/KaushanScript-Regular.otf", nFontSize) ;
+        if (!font) {
+            SDL_Log("Failed to open font [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+            return false ;
+        }
+    }
+    
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    // Load Texts
+    
+    // Start Text
+    surf = TTF_RenderText_Blended(font, sTextStart.c_str(), sTextStart.length(), textColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create start text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    textStartRect.w = surf->w ;
+    textStartRect.h = surf->h ;
+    
+    // Load Texts to Texture
+    textStart = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!textStart) {
+        SDL_Log("Failed to Load text Start [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    
+    // Settings Text
+    surf = TTF_RenderText_Blended(font, sTextSettings.c_str(), sTextSettings.length(), textColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Settings text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    
+    textSettingsRect.w = surf->w ;
+    textSettingsRect.h = surf->h ;
+    
+    // Load Texts to Texture
+    textSettings = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!textSettings) {
+        SDL_Log("Failed to Load text Settings [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
+    
+    // Credits Text
+    surf = TTF_RenderText_Blended(font, sTextCredits.c_str(), sTextCredits.length(), textColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Credits text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    
+    textCreditsRect.w = surf->w ;
+    textCreditsRect.h = surf->h ;
+    
+    // Load Texts to Texture
+    textCredits = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!textCredits) {
+        SDL_Log("Failed to Load text Credits [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
+    
+    // Exit Text
+    surf = TTF_RenderText_Blended(font, sTextExit.c_str(), sTextExit.length(), textColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Exit text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    
+    textExitRect.w = surf->w ;
+    textExitRect.h = surf->h ;
+    
+    // Load Texts to Texture
+    textExit = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!textExit) {
+        SDL_Log("Failed to Load text Exit [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
+    
+    return true ;
+}
+
+bool UI::loadButtons() {
+    
+    return true ;
+}
+
+
 // Constructor
 UI::UI(SDL_Renderer *rnd) : rnd(rnd) {}
 
@@ -65,8 +176,12 @@ UI &UI::setRenderer(SDL_Renderer *&rnd) noexcept {
 UI &UI::setFont(TTF_Font *&font) noexcept {
     if (!font) {
         SDL_Log("Provided font is nullptr [%s]\n", __FUNCTION__) ;
+    } else {
+        TTF_CloseFont(this->font) ;
+        this->font = nullptr ;
+        
+        this->font = font ;
     }
-    this->font = font ;
     return *this ;
 }
 
@@ -137,9 +252,46 @@ UI &UI::setTextExitString(std::string text) noexcept {
     return *this ;
 }
 
+UI &UI::setTextStartRect(SDL_FRect rect) noexcept {
+    textStartRect = rect ;
+    return *this ;
+}
+
+UI &UI::setTextSettingsRect(SDL_FRect rect) noexcept {
+    textSettingsRect = rect ;
+    return *this ;
+}
+
+UI &UI::setTextCreditsRect(SDL_FRect rect) noexcept {
+    textCreditsRect = rect ;
+    return *this ;
+}
+
+UI &UI::setTextExitRect(SDL_FRect rect) noexcept {
+    textExitRect = rect ;
+    return *this ;
+}
 
 UI &UI::setFontSize(int size) noexcept {
-    nFontSize = size ;
+    if (font) {
+        TTF_SetFontSize(font, nFontSize) ;
+    } else {
+        nFontSize = size ;
+    }
+    
+    return *this ;
+}
+
+UI &UI::openFont(std::string location) noexcept {
+    if (font) {
+        TTF_CloseFont(font) ;
+        font = nullptr ;
+        
+        font = TTF_OpenFont(location.c_str(), nFontSize) ;
+        if (!font) {
+            SDL_Log("Failed to open font [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        }
+    }
     return *this ;
 }
 
@@ -187,11 +339,26 @@ bool UI::init() {
         return false ;
     }
     
+    if (!evn) {
+        SDL_Log("Can't Initialize UI, Event handler is null [%s]: Call UI::setEventHandler()\n", __FUNCTION__) ;
+        return false ;
+    }
     
+    if (!loadTexts()) {
+        return false ;
+    }
+    
+    if (!loadButtons()) {
+        return false ;
+    }
     
     return true ;
 }
 
 void UI::update() {
+    if (bLoadFailed) [[unlikely]] {
+        return ;
+    }
+    
     
 }
