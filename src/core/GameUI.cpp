@@ -1,6 +1,6 @@
 #include "GameUI.hpp"
 
-using namespace RunWick ;
+using namespace RW ;
 
 // Private functions
 bool UI::loadTexts() {
@@ -11,6 +11,7 @@ bool UI::loadTexts() {
             SDL_Log("Failed to open font [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
             return false ;
         }
+        bFontOpened = true ;
     }
     
     if (surf) {
@@ -108,10 +109,77 @@ bool UI::loadTexts() {
 }
 
 bool UI::loadButtons() {
+    btnBaseTexture = IMG_LoadTexture(rnd, btnBaseTextureLocation.c_str()) ;
+    if (!btnBaseTexture) {
+        SDL_Log("Failed to load Base Button Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    btnHoverTexture = IMG_LoadTexture(rnd, btnBaseTextureLocation.c_str()) ;
+    if (!btnHoverTexture) {
+        SDL_Log("Failed to load Hover Button Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    btnPressedTexture = IMG_LoadTexture(rnd, btnPressedTextureLocation.c_str()) ;
+    if (!btnPressedTexture) {
+        SDL_Log("Failed to load Pressed Button Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    btnStartTexture = btnBaseTexture ;
+    btnSettingsTexture = btnBaseTexture ;
+    btnCreditsTexture = btnBaseTexture ;
+    btnExitTexture = btnBaseTexture ;
+    
+    SDL_SetTextureColorMod(btnHoverTexture, btnHoverColor.r, btnHoverColor.g, btnHoverColor.b) ;
+    SDL_SetTextureColorMod(btnPressedTexture, btnPressColor.r, btnPressColor.g, btnPressColor.b) ;
     
     return true ;
 }
 
+void UI::initSize() {
+    // Button Center Alignment
+    btnStartRect.w = btnCreditsRect.w = btnExitRect.w = btnSettingsRect.w = btnWidth ;
+    btnStartRect.h = btnCreditsRect.h = btnExitRect.h = btnSettingsRect.h = btnHeight ;
+    
+    btnStartRect.x = (wWidth - btnStartRect.w) / 2.f ;
+    btnStartRect.y = ((wHeight - btnStartRect.h) / 2.f) - 150 ;
+    
+    btnSettingsRect.x = (wWidth - btnSettingsRect.w) / 2.f ;
+    btnSettingsRect.y = ((wHeight - btnSettingsRect.h) / 2.f) - 50 ;
+    
+    btnCreditsRect.x = (wWidth - btnCreditsRect.w) / 2.f ;
+    btnCreditsRect.y = ((wHeight - btnCreditsRect.h) / 2.f) + 50 ;
+    
+    btnExitRect.x = (wWidth - btnExitRect.w) / 2.f ;
+    btnExitRect.y = ((wHeight - btnExitRect.h) / 2.f) + 150 ;
+    
+    // Text Center Alignment
+    textStartRect.x = btnStartRect.x + (btnStartRect.w - textStartRect.w) / 2.f ;
+    textStartRect.y = btnStartRect.y + (btnStartRect.h - textStartRect.h) / 2.f ;
+    
+    textSettingsRect.x = btnSettingsRect.x + (btnSettingsRect.w - textSettingsRect.w) / 2.f ;
+    textSettingsRect.y = btnSettingsRect.y + (btnSettingsRect.h - textSettingsRect.h) / 2.f ;
+    
+    textCreditsRect.x = btnCreditsRect.x + (btnCreditsRect.w - textCreditsRect.w) / 2.f ;
+    textCreditsRect.y = btnCreditsRect.y + (btnCreditsRect.h - textCreditsRect.h) / 2.f ;
+    
+    textExitRect.x = btnExitRect.x + (btnExitRect.w - textExitRect.w) / 2.f ;
+    textExitRect.y = btnExitRect.y + (btnExitRect.h - textExitRect.h) / 2.f ;
+}
+
+bool RW::UI::mouseOnRect(SDL_FRect &target) noexcept {
+    if (eMouse->x >= target.x && // Left Side
+        eMouse->x <= target.x + target.w && // Right Side
+        eMouse->y >= target.y && // Upper Side
+        eMouse->y <= target.y + target.h // Lower Side
+    ) {
+        return true ;
+    }
+    
+    return false ;
+}
 
 // Constructor
 UI::UI(SDL_Renderer *rnd) : rnd(rnd) {}
@@ -138,30 +206,50 @@ UI::~UI() {
         textExit = nullptr ;
     }
     
-    if (btnStart) {
-        SDL_DestroyTexture(btnStart) ;
-        btnStart = nullptr ;
+    if (btnBaseTexture) {
+        SDL_DestroyTexture(btnBaseTexture) ;
+        btnBaseTexture = nullptr ;
     }
     
-    if (btnSettings) {
-        SDL_DestroyTexture(btnSettings) ;
-        btnSettings = nullptr ;
+    if (btnHoverTexture) {
+        SDL_DestroyTexture(btnHoverTexture) ;
+        btnHoverTexture = nullptr ;
     }
     
-    if (btnCredits) {
-        SDL_DestroyTexture(btnCredits) ;
-        btnCredits = nullptr ;
+    if (btnPressedTexture) {
+        SDL_DestroyTexture(btnPressedTexture) ;
+        btnPressedTexture = nullptr ;
     }
     
-    if (btnExit) {
-        SDL_DestroyTexture(btnExit) ;
-        btnExit = nullptr ;
-    }
     
+    if (bFontOpened) {
+        if (font) {
+            TTF_CloseFont(font) ;
+            font = nullptr ;
+        }
+    }
 }
 
-
 // Getters
+bool UI::startRequested() const noexcept {
+    return bStartRequest ;
+}
+
+bool UI::settingsRequested() const noexcept {
+    return bSettingsRequest ;
+}
+
+bool UI::creditsRequested() const noexcept {
+    return bCreditsRequest ;
+}
+
+bool UI::exitRequested() const noexcept {
+    return bExitRequest ;
+}
+
+bool RW::UI::getVisibility() const noexcept {
+    return bVisible ;
+}
 
 // Setters
 UI &UI::setRenderer(SDL_Renderer *&rnd) noexcept {
@@ -211,6 +299,34 @@ UI &UI::setEventHandler(SDL_Event *evn) noexcept {
     return *this ;
 }
 
+RW::UI &RW::UI::resetStartRequest() noexcept {
+    bStartRequest = false ;
+    return *this ;
+}
+
+RW::UI &RW::UI::resetSettingsRequest() noexcept {
+    bSettingsRequest = false ;
+    return *this ;
+}
+
+RW::UI &RW::UI::resetCreditsRequest() noexcept {
+    bCreditsRequest = false ;
+    return *this ;
+}
+
+UI &UI::resetExitRequest() noexcept {
+    bExitRequest = false;
+    return *this;
+}
+
+RW::UI &RW::UI::resetAllRequest() noexcept {
+    bStartRequest = false ;
+    bSettingsRequest = false ;
+    bCreditsRequest = false ;
+    bExitRequest = false ;
+    return *this ;
+}
+
 // Text Setters
 UI &UI::setTextStartString(std::string text) noexcept {
     if (text.empty()) {
@@ -252,23 +368,27 @@ UI &UI::setTextExitString(std::string text) noexcept {
     return *this ;
 }
 
-UI &UI::setTextStartRect(SDL_FRect rect) noexcept {
-    textStartRect = rect ;
+UI &UI::setTextStartLocation(int x, int y) noexcept {
+    textStartRect.x = x ;
+    textStartRect.y = y ;
     return *this ;
 }
 
-UI &UI::setTextSettingsRect(SDL_FRect rect) noexcept {
-    textSettingsRect = rect ;
+UI &UI::setTextSettingsLocation(int x, int y) noexcept {
+    textSettingsRect.x = x ;
+    textSettingsRect.y = y ;
     return *this ;
 }
 
-UI &UI::setTextCreditsRect(SDL_FRect rect) noexcept {
-    textCreditsRect = rect ;
+UI &UI::setTextCreditsLocation(int x, int y) noexcept {
+    textCreditsRect.x = x ;
+    textCreditsRect.y = y ;
     return *this ;
 }
 
-UI &UI::setTextExitRect(SDL_FRect rect) noexcept {
-    textExitRect = rect ;
+UI &UI::setTextExitLocation(int x, int y) noexcept {
+    textExitRect.x = x ;
+    textExitRect.y = y ;
     return *this ;
 }
 
@@ -286,49 +406,72 @@ UI &UI::openFont(std::string location) noexcept {
     if (font) {
         TTF_CloseFont(font) ;
         font = nullptr ;
-        
-        font = TTF_OpenFont(location.c_str(), nFontSize) ;
+    }
+    
+    font = TTF_OpenFont(location.c_str(), nFontSize) ;
         if (!font) {
             SDL_Log("Failed to open font [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+            return *this ;
         }
-    }
+        
+        bFontOpened = true ;
     return *this ;
 }
 
 
 // Button Texture Setters
-UI &UI::setButtonTextureLocation(std::string location) noexcept {
+UI &UI::setButtonBaseTextureLocation(std::string location) noexcept {
     if (location.empty()) {
         SDL_Log("Provided location is Empty [%s]\n", __FUNCTION__) ;
         return *this ;
     }
     
-    buttonTextureLocation = location ;
+    btnBaseTextureLocation = location ;
     return *this ;
 }
 
-// UI &setButtonSettingsTextureLocation(std::string location) noexcept ;
-// UI &setButtonCreditsTextureLocation(std::string location) noexcept ;
-// UI &setButtonExitTextureLocation(std::string location) noexcept ;
+UI &UI::setButtonHoverTextureLocation(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is Empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    btnHoverTextureLocation = location ;
+    return *this ;
+}
+
+UI &UI::setButtonPressedTextureLocation(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is Empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    btnPressedTextureLocation = location ;
+    return  *this ;
+}
 
 // Button Size Setter
-UI &UI::setButtonStartRect(SDL_FRect dstrect) noexcept {
-    btnStartRect = dstrect ;
+UI &UI::setButtonStartLocation(int x, int y) noexcept {
+    btnStartRect.x = x ;
+    btnStartRect.y = y ;
     return *this ;
 }
 
-UI &UI::setButtonSettingsRect(SDL_FRect dstrect) noexcept {
-    btnSettingsRect = dstrect ;
+UI &UI::setButtonSettingsLocation(int x, int y) noexcept {
+    btnSettingsRect.x = x ;
+    btnSettingsRect.y = y ;
     return *this ;
 }
 
-UI &UI::setButtonCreditsRect(SDL_FRect dstrect) noexcept {
-    btnCreditsRect = dstrect ;
+UI &UI::setButtonCreditsLocation(int x, int y) noexcept {
+    btnCreditsRect.x = x ;
+    btnCreditsRect.y = y ;
     return *this ;
 }
 
-UI &UI::setButtonExitRect(SDL_FRect dstrect) noexcept {
-    btnExitRect = dstrect ;
+UI &UI::setButtonExitLocation(int x, int y) noexcept {
+    btnExitRect.x = x ;
+    btnExitRect.y = y ;
     return *this ;
 }
 
@@ -352,13 +495,156 @@ bool UI::init() {
         return false ;
     }
     
+    initSize() ;
+    eMouse = &evn->button ;
     return true ;
 }
 
 void UI::update() {
-    if (bLoadFailed) [[unlikely]] {
+    if (!bVisible) {
         return ;
     }
+    
+    switch(evn->type) {
+        
+        // Mouse Movement
+        case SDL_EVENT_MOUSE_MOTION: {
+            if (mouseOnRect(btnStartRect)) {
+                bStartHovered = true ;
+            } else {
+                bStartHovered = false ;
+            }
+            
+            if (mouseOnRect(btnSettingsRect)) {
+                bSettingsHovered = true ;
+            } else {
+                bSettingsHovered = false ;
+            }
+            
+            if (mouseOnRect(btnCreditsRect)) {
+                bCreditsHovered = true ;
+            } else {
+                bCreditsHovered = false ;
+            }
+            
+            if (mouseOnRect(btnExitRect)) {
+                bExitHovered = true ;
+            } else {
+                bExitHovered = false ;
+            }
+            
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            if (eMouse->button == SDL_BUTTON_LEFT) {
+                if (mouseOnRect(btnStartRect)) {
+                    bStartPressed = true ;
+                }
+                if (mouseOnRect(btnSettingsRect)) {
+                    bSettingsPressed = true ;
+                }
+                if (mouseOnRect(btnCreditsRect)) {
+                    bCreditsPressed = true ;
+                }
+                if (mouseOnRect(btnExitRect)) {
+                    bExitPressed = true ;
+                }
+            }
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            if (eMouse->button == SDL_BUTTON_LEFT) {
+                if (bStartPressed) {
+                    bStartPressed = false ;
+                    if (mouseOnRect(btnStartRect)) {
+                        bStartRequest = true ;
+                    }
+                }
+                
+                if (bSettingsPressed) {
+                    bSettingsPressed = false ;
+                    if (mouseOnRect(btnSettingsRect)) {
+                        bSettingsRequest = true ;
+                    }
+                }
+                
+                if (bCreditsPressed) {
+                    bCreditsPressed = false ;
+                    if (mouseOnRect(btnCreditsRect)) {
+                        bCreditsRequest = true ;
+                    }
+                }
+                
+                if (bExitPressed) {
+                    bExitPressed = false ;
+                    if (mouseOnRect(btnExitRect)) {
+                        bExitRequest = true ;
+                    }
+                }
+                
+            }
+            break ;
+        }
+        
+        default: {
+            break ;
+        }
+    }
+    
+    
+    if (bStartPressed) {
+        btnStartTexture = btnPressedTexture ;
+    } else if (bStartHovered) {
+        btnStartTexture = btnHoverTexture ;
+    } else {
+        btnStartTexture = btnBaseTexture ;
+    }
+    
+    if (bSettingsPressed) {
+        btnSettingsTexture = btnPressedTexture ;
+    } else if (bSettingsHovered) {
+        btnSettingsTexture = btnHoverTexture ;
+    } else {
+        btnSettingsTexture = btnBaseTexture ;
+    }
+    
+    if (bCreditsPressed) {
+        btnCreditsTexture = btnPressedTexture ;
+    } else if (bCreditsHovered) {
+        btnCreditsTexture = btnHoverTexture ;
+    }  else {
+        btnCreditsTexture = btnBaseTexture ;
+    }
+    
+    if (bExitPressed) {
+        btnExitTexture = btnPressedTexture ;
+    } else if (bExitHovered) {
+        btnExitTexture = btnHoverTexture ;
+    } else {
+        btnExitTexture = btnBaseTexture ;
+    }
+}
+
+void UI::render() {
+    if (!bVisible) {
+        return ;
+    }
+    
+    
+    // Start Rendering
+    SDL_RenderTexture(rnd, btnStartTexture, nullptr, &btnStartRect) ;
+    SDL_RenderTexture(rnd, textStart, nullptr, &textStartRect) ;
+    // Settings Rendering
+    SDL_RenderTexture(rnd, btnSettingsTexture, nullptr, &btnSettingsRect) ;
+    SDL_RenderTexture(rnd, textSettings, nullptr, &textSettingsRect) ;
+    // Credits Rendering
+    SDL_RenderTexture(rnd, btnCreditsTexture, nullptr, &btnCreditsRect) ;
+    SDL_RenderTexture(rnd, textCredits, nullptr, &textCreditsRect) ;
+    // Exit Rendering
+    SDL_RenderTexture(rnd, btnExitTexture, nullptr, &btnExitRect) ;
+    SDL_RenderTexture(rnd, textExit, nullptr, &textExitRect) ;
     
     
 }
