@@ -59,27 +59,28 @@ bool RunWick::initPlayer() {
         return false ;
     }
     
-    player.setRenderer(rnd) ;
+    player = new RW::Player ;
+    player->setRenderer(rnd) ;
     
     
     // Loading Textures
-    player.setIdleTexLocation("./data/character/knight/idle/idle.png")
+    player->setIdleTexLocation("./data/character/knight/idle/idle.png")
         .setRunTexLocation("./data/character/knight/run/run.png")
         .setJumpTexLocation("./data/character/knight/jump/jump.png")
         .setJumpFallTexLocation("./data/character/knight/jump/jump_fall.png") ;
     // Checking for errors
-    if (!player.initTextures()) {
+    if (!player->initTextures()) {
         return false ;
     }
     
     if (!bNoAudio) {
-        player.setAudioJumpLocation("./data/audio/effects/jump/jump1.ogg")
+        player->setAudioJumpLocation("./data/audio/effects/jump/jump1.ogg")
             .setAudioWalkLocation("./data/audio/effects/walk/footstep_carpet_000.ogg")
             .setMixerAudio(mixer) ;
-        if (!player.initAudio()) {
-            player.setPlayAudio(false) ;
+        if (!player->initAudio()) {
+            player->setPlayAudio(false) ;
         }
-        player.setAudioVolume(0.1f) ;
+        player->setAudioVolume(0.1f) ;
     }
     return true ;
 }
@@ -96,17 +97,18 @@ bool RunWick::initEnemy() {
         return false ;
     }
     
-    enemy.setRenderer(rnd) ;
+    enemy = new RW::Enemy ;
+    enemy->setRenderer(rnd) ;
     
-    enemy.setEnemyGroundTexLocation("./data/enemy/goblin/Run.png")
+    enemy->setEnemyGroundTexLocation("./data/enemy/goblin/Run.png")
         .setEnemySkyTexLocation("./data/enemy/flying_eye/fly.png") ;
     
     std::random_device rd ;
     std::uniform_real_distribution<float> spawn(0.86f, 2.75f) ;
     std::uniform_real_distribution<float> speed(310.f, 630.f) ; 
     
-    enemy.setReserveArraySize(5) ;
-    if (!enemy.init(rd, spawn, speed)) {
+    enemy->setReserveArraySize(5) ;
+    if (!enemy->init(rd, spawn, speed)) {
         return false ;
     }
     return true ;
@@ -125,12 +127,13 @@ bool RunWick::initBackground() {
         return false ;
     }
     
-    bg.setRenderer(rnd) ;
+    bg = new RW::Background ;
+    bg->setRenderer(rnd) ;
     
-    bg.setGroundTexLocation("./data/background/ground.png")
+    bg->setGroundTexLocation("./data/background/ground.png")
         .setSkyTexLocation("./data/background/sky.png") ;
     
-    if (!bg.initTextures()) {
+    if (!bg->initTextures()) {
         return false ;
     }
     
@@ -220,6 +223,31 @@ bool RunWick::initAudio() {
     return true ;
 }
 
+// User Interface Initialization
+bool RunWick::initUI() {
+    ui = new RW::UI ;
+    
+    int winW, winH ;
+    SDL_GetWindowSize(wnd, &winW, &winH) ;
+    ui->setRenderer(rnd)
+        .setEventHandler(&evn)
+        .openFont("./data/fonts/Arimo-Regular.ttf")
+        .setFontSize(20)
+        .setWindowSize(winW, winH)
+        .setVisibility(true)
+        .setTextStartString("Start")
+        .setTextSettingsString("Settings")
+        .setTextCreditsString("Credits")
+        .setTextExitString("Exit")
+        .setButtonBaseTextureLocation("data/UI/buttonLong_beige.png")
+        .setButtonHoverTextureLocation("data/UI/buttonLong_beige.png")
+        .setButtonPressedTextureLocation("data/UI/buttonLong_beige.png") ;
+    if (!ui->init()) {
+        ui->setVisibility(false) ;
+    }
+    return true ;
+}
+
 // Events
 void RunWick::updateEvent(float dt) {
     // Event Loop
@@ -235,14 +263,17 @@ void RunWick::updateEvent(float dt) {
             case SDL_EVENT_KEY_DOWN: {
                 switch(evn.key.scancode) {
                     case SDL_SCANCODE_ESCAPE: {
-                        bRunning = false ;
+                        if (!bRenderSimpleMessage) {
+                            ui->setVisibility(!ui->getVisibility()) ;
+                        }
                         break ;
                     }
                     
-                    // Enter key?
+                    // Enter key
                     case SDL_SCANCODE_RETURN: {
                         if (!bStart) {
-                            player.start() ;
+                            ui->setVisibility(false) ;
+                            player->start() ;
                             bStart = true ;
                             bShowStartMsg = false ;
                             bShowOverMsg = false ;
@@ -258,6 +289,28 @@ void RunWick::updateEvent(float dt) {
             
             default: break ;
         }
+        
+        ui->update() ;
+        if (ui->startRequested()) {
+            ui->resetAllRequest() ;
+            ui->setVisibility(false) ;
+            if (!bStart) {
+                player->start() ;
+                bStart = true ;
+                bShowStartMsg = false ;
+                bShowOverMsg = false ;
+            }
+        } else if (ui->settingsRequested()) {
+            ui->resetAllRequest() ;
+            SDL_Log("Settings\n") ;
+        } else if (ui->creditsRequested()) {
+            ui->resetAllRequest() ;
+            SDL_Log("Credits\n") ;
+        } else if (ui->exitRequested()) {
+            ui->resetAllRequest() ;
+            bRunning = false ;
+        }
+        
     }
     
     
@@ -265,41 +318,50 @@ void RunWick::updateEvent(float dt) {
     dt = (now - last) / 1'000'000'000.f ;
     if (dt >= 0.25f) [[unlikely]] { dt = 0.25 ; }
     
-    player.update(dt) ;
-    if (bStart) [[likely]] {
-        bg.update(dt) ;
-        enemy.update(dt, player.getPlayerLocation()) ;
+    if (!ui->getVisibility()) [[likely]] {
+        player->update(dt) ;
+        if (bStart) [[likely]] {
+            bg->update(dt) ;
+            enemy->update(dt, player->getPlayerLocation()) ;
+        }
     }
     
-    if (enemy.isCollided()) [[unlikely]] {
-        enemy.cleanAll() ;
-        player.setPlayerStatus(false) ;
-        player.reset() ;
+    if (enemy->isCollided()) [[unlikely]] {
+        enemy->cleanAll() ;
+        player->setPlayerStatus(false) ;
+        player->reset() ;
         bStart = false ;
         bShowOverMsg = true ;
         bShowStartMsg = true ;
     }
+    
+    
 }
 
 // Render Update
 void RunWick::updateRender() {
     SDL_RenderClear(rnd) ;
     
-    bg.render() ;
-    player.render() ;
-    enemy.render() ;
+    bg->render() ;
+    player->render() ;
+    enemy->render() ;
+    ui->render() ;
     
-    if (bShowStartMsg) [[unlikely]] {
-        SDL_RenderTexture(rnd, startMsgTex, nullptr, &startMsgRect) ;
-    }
     
-    if (bShowOverMsg) [[unlikely]] {
-        SDL_RenderTexture(rnd, overMsgTex, nullptr, &overMsgRect) ;
-    }
+    if (!ui->getVisibility()) [[unlikely]] {
+        if (bShowStartMsg) [[unlikely]] {
+            SDL_RenderTexture(rnd, startMsgTex, nullptr, &startMsgRect) ;
+        }
         
+        if (bShowOverMsg) [[unlikely]] {
+            SDL_RenderTexture(rnd, overMsgTex, nullptr, &overMsgRect) ;
+        }    
+    }
     
     SDL_RenderPresent(rnd) ;
-    if (sWindow.nDefaultFPS > 0) SDL_Delay(1000 / sWindow.nDefaultFPS) ;
+    if (sWindow.nDefaultFPS > 0) [[unlikely]] {
+        SDL_Delay(1000 / sWindow.nDefaultFPS) ;
+    }
 }
 
 void RunWick::msgShow(MsgStats state, const char *message, const char *title) {
@@ -332,6 +394,26 @@ RunWick::RunWick(const WindowSettings windowSettings) : sWindow(windowSettings) 
 
 // Destructor
 RunWick::~RunWick() {
+    if (player) {
+        delete player ;
+        player = nullptr ;
+    }
+    
+    if (enemy) {
+        delete enemy ;
+        enemy = nullptr ;
+    }
+    
+    if (bg) {
+        delete bg ;
+        bg = nullptr ;
+    }
+    
+    if (ui) {
+        delete ui ;
+        ui = nullptr ;
+    }
+    
     
     if (track) {
         MIX_DestroyTrack(track) ;
@@ -443,6 +525,11 @@ void RunWick::init() {
         bInitFailed = true ;
     }
     
+    if (!initUI()) {
+        ui->setVisibility(false) ;
+        bRenderSimpleMessage = true ;
+    }
+    
     
     bInited = true ;
     return ;
@@ -461,8 +548,8 @@ void RunWick::run() {
     }
     
     
-    bg.setGroundSize(sWindow.nWidth, sWindow.nHeight) ;
-    bg.setSkySize(sWindow.nWidth, sWindow.nHeight) ;
+    bg->setGroundSize(sWindow.nWidth, sWindow.nHeight) ;
+    bg->setSkySize(sWindow.nWidth, sWindow.nHeight) ;
     if (!bNoAudio) {
         if (!MIX_PlayTrack(track, 0)) {
             SDL_Log("Something happened playing audio [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
