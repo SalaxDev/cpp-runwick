@@ -6,12 +6,30 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <string>
 
-namespace RunWick {
+namespace RW {
     class UI {
     private:
         // booleans
         bool bLoadFailed = false ;
         bool bVisible = true ;
+        bool bFontOpened = false ;
+        
+        bool bStartRequest = false ;
+        bool bSettingsRequest = false ;
+        bool bCreditsRequest = false ;
+        bool bExitRequest = false ;
+        
+        bool bStartHovered = false ;
+        bool bStartPressed = false ;
+        
+        bool bSettingsHovered = false ;
+        bool bSettingsPressed = false ;
+        
+        bool bCreditsHovered = false ;
+        bool bCreditsPressed = false ;
+        
+        bool bExitHovered = false ;
+        bool bExitPressed = false ;
         
         // Window Settings
         int wWidth, wHeight ;
@@ -19,6 +37,7 @@ namespace RunWick {
         // SDL3 Variables
         SDL_Renderer *rnd = nullptr ;
         SDL_Event *evn = nullptr ;
+        SDL_MouseButtonEvent *eMouse = nullptr ;
         
         // Textures
         SDL_Texture *textStart = nullptr ;
@@ -26,10 +45,14 @@ namespace RunWick {
         SDL_Texture *textCredits = nullptr ;
         SDL_Texture *textExit = nullptr ;
         
-        SDL_Texture *btnStart = nullptr ;
-        SDL_Texture *btnSettings = nullptr ;
-        SDL_Texture *btnCredits = nullptr ;
-        SDL_Texture *btnExit = nullptr ;
+        SDL_Texture *btnStartTexture = nullptr ;
+        SDL_Texture *btnSettingsTexture = nullptr ;
+        SDL_Texture *btnCreditsTexture = nullptr ;
+        SDL_Texture *btnExitTexture = nullptr ;
+        
+        SDL_Texture *btnBaseTexture = nullptr ;
+        SDL_Texture *btnHoverTexture = nullptr ;
+        SDL_Texture *btnPressedTexture = nullptr ;
         
         SDL_Surface *surf = nullptr ;
         
@@ -40,12 +63,10 @@ namespace RunWick {
         std::string sTextExit = "Exit" ;
         
         // Colors
-        SDL_Color btn_baseColor = {100, 100, 100, 225} ;
-        SDL_Color btn_hoverColor = {85, 85, 85, 225} ;
-        SDL_Color btn_pressColor = {70, 70, 70, 225} ; ;
-        SDL_Color btn_renderColor = btn_baseColor ;
-        
-        SDL_Color textColor = {255, 255, 255, 255} ;
+        //SDL_Color btnBaseColor = {100, 100, 100, 225} ;
+        SDL_Color btnHoverColor = {185, 185, 185, 225} ;
+        SDL_Color btnPressColor = {140, 140, 140, 225} ; ;
+        SDL_Color textColor = {255, 255, 200, 255} ;
         
         // Button Size
         int btnWidth = 150, btnHeight = 80 ;
@@ -62,7 +83,10 @@ namespace RunWick {
         SDL_FRect textExitRect ;
         
         // Locations
-        std::string buttonTextureLocation ;
+        std::string btnBaseTextureLocation ;
+        std::string btnHoverTextureLocation ;
+        std::string btnPressedTextureLocation ;
+        
         
         // Font
         TTF_Font *font = nullptr ;
@@ -71,6 +95,8 @@ namespace RunWick {
         // Private functions
         bool loadTexts() ;
         bool loadButtons() ;
+        void initSize() ;
+        bool mouseOnRect(SDL_FRect &target) noexcept ;
     public:
         // Constructor
         UI(SDL_Renderer *rnd = nullptr) ;
@@ -78,6 +104,11 @@ namespace RunWick {
         ~UI() ;
         
         // Getters
+        bool startRequested() const noexcept ;
+        bool settingsRequested() const noexcept ;
+        bool creditsRequested() const noexcept ;
+        bool exitRequested() const noexcept ;
+        bool getVisibility() const noexcept ;
         
         // Setters
         UI &setRenderer(SDL_Renderer *&rnd) noexcept ;
@@ -86,35 +117,42 @@ namespace RunWick {
         UI &setWindowSize(int width, int height) noexcept ;
         UI &setEventHandler(SDL_Event *evn) noexcept ;
         
+        UI &resetStartRequest() noexcept ;
+        UI &resetSettingsRequest() noexcept ;
+        UI &resetCreditsRequest() noexcept ;
+        UI &resetExitRequest() noexcept ;
+        UI &resetAllRequest() noexcept ;
+        
         // Text Setters
         UI &setTextStartString(std::string text) noexcept ;
         UI &setTextSettingsString(std::string text) noexcept ;
         UI &setTextCreditsString(std::string text) noexcept ;
         UI &setTextExitString(std::string text) noexcept ;
         
-        UI &setTextStartRect(SDL_FRect rect) noexcept ;
-        UI &setTextSettingsRect(SDL_FRect rect) noexcept ;
-        UI &setTextCreditsRect(SDL_FRect rect) noexcept ;
-        UI &setTextExitRect(SDL_FRect rect) noexcept ;
+        UI &setTextStartLocation(int x, int y) noexcept ;
+        UI &setTextSettingsLocation(int x, int y) noexcept ;
+        UI &setTextCreditsLocation(int x, int y) noexcept ;
+        UI &setTextExitLocation(int x, int y) noexcept ;
         
         UI &setFontSize(int size) noexcept ;
         UI &openFont(std::string location) noexcept ;
         
         // Button Texture Setters
-        UI &setButtonTextureLocation(std::string location) noexcept ;
-        // UI &setButtonSettingsTextureLocation(std::string location) noexcept ;
-        // UI &setButtonCreditsTextureLocation(std::string location) noexcept ;
-        // UI &setButtonExitTextureLocation(std::string location) noexcept ;
+        UI &setButtonBaseTextureLocation(std::string location) noexcept ;
+        UI &setButtonHoverTextureLocation(std::string location) noexcept ;
+        UI &setButtonPressedTextureLocation(std::string location) noexcept ;
+        
         
         // Button Size Setter
-        UI &setButtonStartRect(SDL_FRect dstrect) noexcept ;
-        UI &setButtonSettingsRect(SDL_FRect dstrect) noexcept ;
-        UI &setButtonCreditsRect(SDL_FRect dstrect) noexcept ;
-        UI &setButtonExitRect(SDL_FRect dstrect) noexcept ;
+        UI &setButtonStartLocation(int x, int y) noexcept ;
+        UI &setButtonSettingsLocation(int x, int y) noexcept ;
+        UI &setButtonCreditsLocation(int x, int y) noexcept ;
+        UI &setButtonExitLocation(int x, int y) noexcept ;
         
         // Functions
         bool init() ;
         void update() ;
+        void render() ;
     };
 }
 
