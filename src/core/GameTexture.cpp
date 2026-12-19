@@ -578,7 +578,7 @@ bool Player::isAlive() noexcept {
 }
 
 float RW::Player::getAudioVolume() const noexcept {
-    return {} ;
+    return audio_volume ;
 }
 
 // Functions
