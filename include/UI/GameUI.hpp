@@ -7,6 +7,10 @@
 #include <string>
 
 namespace RW {
+    enum class MenuUI {
+        MAIN, SETTINGS, CREDITS
+    };
+    
     class UI {
     private:
         // booleans
@@ -30,6 +34,9 @@ namespace RW {
         
         bool bExitHovered = false ;
         bool bExitPressed = false ;
+        
+        // UI Status
+        MenuUI eMenu = MenuUI::MAIN ;
         
         // Window Settings
         int wWidth, wHeight ;
@@ -116,6 +123,7 @@ namespace RW {
         UI &setVisibility(bool visible) noexcept ;
         UI &setWindowSize(int width, int height) noexcept ;
         UI &setEventHandler(SDL_Event *evn) noexcept ;
+        UI &setCurrentUI(MenuUI menu) noexcept ;
         
         UI &resetStartRequest() noexcept ;
         UI &resetSettingsRequest() noexcept ;
@@ -141,7 +149,6 @@ namespace RW {
         UI &setButtonBaseTextureLocation(std::string location) noexcept ;
         UI &setButtonHoverTextureLocation(std::string location) noexcept ;
         UI &setButtonPressedTextureLocation(std::string location) noexcept ;
-        
         
         // Button Size Setter
         UI &setButtonStartLocation(int x, int y) noexcept ;

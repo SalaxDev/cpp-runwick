@@ -299,6 +299,11 @@ UI &UI::setEventHandler(SDL_Event *evn) noexcept {
     return *this ;
 }
 
+RW::UI &RW::UI::setCurrentUI(MenuUI menu) noexcept {
+    eMenu = menu ;
+    return *this ;
+}
+
 RW::UI &RW::UI::resetStartRequest() noexcept {
     bStartRequest = false ;
     return *this ;
@@ -632,19 +637,38 @@ void UI::render() {
         return ;
     }
     
+    using enum MenuUI;
+    switch(eMenu) {
+        case MAIN: {
+            // Start Rendering
+            SDL_RenderTexture(rnd, btnStartTexture, nullptr, &btnStartRect) ;
+            SDL_RenderTexture(rnd, textStart, nullptr, &textStartRect) ;
+            // Settings Rendering
+            SDL_RenderTexture(rnd, btnSettingsTexture, nullptr, &btnSettingsRect) ;
+            SDL_RenderTexture(rnd, textSettings, nullptr, &textSettingsRect) ;
+            // Credits Rendering
+            SDL_RenderTexture(rnd, btnCreditsTexture, nullptr, &btnCreditsRect) ;
+            SDL_RenderTexture(rnd, textCredits, nullptr, &textCreditsRect) ;
+            // Exit Rendering
+            SDL_RenderTexture(rnd, btnExitTexture, nullptr, &btnExitRect) ;
+            SDL_RenderTexture(rnd, textExit, nullptr, &textExitRect) ;
+            break ;
+        }
+        
+        case SETTINGS: {
+            break ;
+        }
+        
+        case CREDITS: {
+            break ;
+        }
+        
+        [[unlikely]] default: {
+            SDL_Log("Unexpected Enum menu: [%s | Int: %d]\n", __FUNCTION__, static_cast<int>(eMenu)) ;
+            break ;
+        }
+    }
     
-    // Start Rendering
-    SDL_RenderTexture(rnd, btnStartTexture, nullptr, &btnStartRect) ;
-    SDL_RenderTexture(rnd, textStart, nullptr, &textStartRect) ;
-    // Settings Rendering
-    SDL_RenderTexture(rnd, btnSettingsTexture, nullptr, &btnSettingsRect) ;
-    SDL_RenderTexture(rnd, textSettings, nullptr, &textSettingsRect) ;
-    // Credits Rendering
-    SDL_RenderTexture(rnd, btnCreditsTexture, nullptr, &btnCreditsRect) ;
-    SDL_RenderTexture(rnd, textCredits, nullptr, &textCreditsRect) ;
-    // Exit Rendering
-    SDL_RenderTexture(rnd, btnExitTexture, nullptr, &btnExitRect) ;
-    SDL_RenderTexture(rnd, textExit, nullptr, &textExitRect) ;
     
     
 }
