@@ -41,6 +41,7 @@ private:
     MIX_Mixer *mixer = nullptr ;
     MIX_Track *track = nullptr ;
     MIX_Audio *audio_mainTheme = nullptr ;
+    float fVolume = 0.5f ;
     
     // Fonts
     TTF_Font *font = nullptr ;
@@ -95,8 +96,9 @@ public:
     ~RunWick() ;
     
     // Getter
-    
+    float getBackgroundVolume() const noexcept ;
     // Setter
+    void setBackgroundVolume(const float volume) noexcept ;
     void setRenderColor(SDL_Color color) ;
     // Functions
     void init() ;
