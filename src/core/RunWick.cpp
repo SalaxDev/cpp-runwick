@@ -218,7 +218,7 @@ bool RunWick::initAudio() {
         return false ;
     }
     
-    MIX_SetTrackGain(track, 0.5f) ;
+    MIX_SetTrackGain(track, fVolume) ;
     
     return true ;
 }
@@ -462,9 +462,24 @@ RunWick::~RunWick() {
     TTF_Quit() ;
     SDL_Quit() ;
 }
+
+
 // Getter
+float RunWick::getBackgroundVolume() const noexcept {
+    return fVolume ;
+}
     
 // Setter
+
+void RunWick::setBackgroundVolume(const float volume) noexcept {
+    if (volume > 0) {
+        SDL_Log("Can't assign negative volume [%s]\n", __FUNCTION__) ;
+        return ;
+    }
+    
+    fVolume = volume ;
+}
+
 void RunWick::setRenderColor(SDL_Color color) {
     if (!bInited || bInitFailed) {
         msgShow(MsgStats::ERROR, "Can't set the render color when uninitialized, call init() first/again", "UnInitialized") ;
