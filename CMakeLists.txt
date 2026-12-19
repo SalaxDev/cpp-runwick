@@ -126,7 +126,8 @@ set(source_file
     "${FILE_CSD}/src/main.cpp"
     "${FILE_CSD}/src/core/RunWick.cpp"
     "${FILE_CSD}/src/core/GameTexture.cpp"
-    "${FILE_CSD}/src/core/GameUI.cpp"
+    "${FILE_CSD}/src/UI/GameUI.cpp"
+    "${FILE_CSD}/src/UI/SettingsUI.cpp"
 )
 
 message(STATUS "Found *.cpp sources:\n${source_file}")
@@ -143,6 +144,7 @@ endif()
 target_include_directories(runwick PRIVATE
     "include/core"
     "include/utils"
+    "include/UI"
 )
 
 # Name Changer
