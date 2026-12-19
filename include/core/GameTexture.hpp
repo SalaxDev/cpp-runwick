@@ -272,6 +272,7 @@ namespace RW {
         // Getters
         const SDL_FRect &getPlayerLocation() noexcept ;
         bool isAlive() noexcept ;
+        float getAudioVolume() const noexcept ;
         
         // Functions
         void jump(float dt) ;

@@ -577,6 +577,10 @@ bool Player::isAlive() noexcept {
     return bAlive ;
 }
 
+float RW::Player::getAudioVolume() const noexcept {
+    return {} ;
+}
+
 // Functions
 void Player::jump(float dt) {
     fPlayerGravity = -710.f ;
@@ -664,6 +668,8 @@ bool Player::initTextures() {
         return false ;
     }
     
+    // Set a default texture for player
+    setDefaultTex(idleTex, IDLE_FRAMES) ;
     return true ;
 }
 
