@@ -1,12 +1,283 @@
 #include "SettingsUI.hpp"
 
+#include <format>
+
 using namespace RW ;
+
+// Private Functions
+bool SettingsUI::initVars()  {
+    if (!rnd) {
+        SDL_Log("Renderer is null [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!evn) {
+        SDL_Log("Event handler is null [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    eMouse = &evn->button ;
+    
+    return true ;
+}
+
+bool SettingsUI::initText() {
+    if (!font) {
+        openFont("data/fonts/Arimo-Regular.ttf") ;
+        if (!font) {
+            SDL_Log("Failed to open font [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+            bFontOpened = false ;
+            return false ;
+        }
+    }
+    
+    // Text Increase Texture
+    surf = TTF_RenderText_Blended(font, txtIncreaseString.c_str(), txtIncreaseString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtIncreaseRect.w = surf->w ;
+    txtIncreaseRect.h = surf->h ;
+    
+    txtIncreaseTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtIncreaseTexture) {
+        SDL_Log("Failed to load Increase texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    
+    // Text Decrease Texture
+    surf = TTF_RenderText_Blended(font, txtDecreaseString.c_str(), txtDecreaseString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtDecreaseRect.w = surf->w ;
+    txtDecreaseRect.h = surf->h ;
+    
+    txtDecreaseTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtDecreaseTexture) {
+        SDL_Log("Failed to load Decrease texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    
+    // Text Bg Texture
+    surf = TTF_RenderText_Blended(font, txtBgString.c_str(), txtBgString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtBgRect.w = surf->w ;
+    txtBgRect.h = surf->h ;
+    
+    txtBgTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtBgTexture) {
+        SDL_Log("Failed to load Bg texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    // Text SFX Texture
+    surf = TTF_RenderText_Blended(font, txtSFXString.c_str(), txtSFXString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtSFXRect.w = surf->w ;
+    txtSFXRect.h = surf->h ;
+    
+    txtSFXTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtSFXTexture) {
+        SDL_Log("Failed to load SFX texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    
+    // Text BgVolume Texture
+    surf = TTF_RenderText_Blended(font, txtBgVolumeString.c_str(), txtBgVolumeString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtBgVolumeRect.w = surf->w ;
+    txtBgVolumeRect.h = surf->h ;
+    
+    txtBgVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtBgVolumeTexture) {
+        SDL_Log("Failed to load BgVolume texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    // Text SFXVolume Texture
+    surf = TTF_RenderText_Blended(font, txtSFXVolumeString.c_str(), txtSFXVolumeString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtSFXVolumeRect.w = surf->w ;
+    txtSFXVolumeRect.h = surf->h ;
+    
+    txtSFXVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtSFXVolumeTexture) {
+        SDL_Log("Failed to load SFXVolume texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    // Text Back Texture
+    surf = TTF_RenderText_Blended(font, txtBackString.c_str(), txtBackString.length(), txtColor) ;
+    if (surf) {
+        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Set Size
+    txtBackRect.w = surf->w ;
+    txtBackRect.h = surf->h ;
+    
+    txtBackTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtBackTexture) {
+        SDL_Log("Failed to load Back texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    return true ;
+}
+
+bool SettingsUI::initButtons() {
+    if (!btnBaseTexture) {
+        SDL_Log("Button Base Texture is not set. Call SettingsUI::setButtonBaseTexture() [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!btnHoverTexture) {
+        SDL_Log("Button Hover Texture is not set. Call SettingsUI::setButtonHoverTexture() [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!btnPressedTexture) {
+        SDL_Log("Button Pressed Texture is not set. Call SettingsUI::setButtonPressedTexture() [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    txtIncreaseTexture = btnBaseTexture ;
+    txtDecreaseTexture = btnBaseTexture ;
+    txtBgTexture = btnBaseTexture ;
+    txtSFXTexture = btnBaseTexture ;
+    txtBgVolumeTexture = btnBaseTexture ;
+    txtSFXVolumeTexture = btnBaseTexture ;
+    txtBackTexture = btnBaseTexture ;
+    
+    return true ;
+}
+
+void SettingsUI::initSize() {
+    btnBgIncreaseRect.w = btnBgDecreaseRect.w = btnSFXInceraseRect.w = btnSFXDecreaseRect.w = btnBackRect.w = btnWidth ;
+    btnBgIncreaseRect.h = btnBgDecreaseRect.h = btnSFXInceraseRect.h = btnSFXDecreaseRect.h = btnBackRect.h = btnHeight ;
+    
+    // Center Text Alignment
+    
+    return ;
+}
+
 
 // Constructor
 SettingsUI::SettingsUI(SDL_Renderer *rnd) : rnd(rnd) {}
 // Destructor
 SettingsUI::~SettingsUI() {
+    if (txtIncreaseTexture) {
+        SDL_DestroyTexture(txtIncreaseTexture) ;
+        txtIncreaseTexture = nullptr ;
+    }
     
+    if (txtDecreaseTexture) {
+        SDL_DestroyTexture(txtDecreaseTexture) ;
+        txtDecreaseTexture = nullptr ;
+    }
+    
+    if (txtBgTexture) {
+        SDL_DestroyTexture(txtBgTexture) ;
+        txtBgTexture = nullptr ;
+    }
+    
+    if (txtSFXTexture) {
+        SDL_DestroyTexture(txtSFXTexture) ;
+        txtSFXTexture = nullptr ;
+    }
+    
+    if (txtBgVolumeTexture) {
+        SDL_DestroyTexture(txtBgVolumeTexture) ;
+        txtBgVolumeTexture = nullptr ;
+    }
+    
+    if (txtSFXVolumeTexture) {
+        SDL_DestroyTexture(txtSFXVolumeTexture) ;
+        txtSFXVolumeTexture = nullptr ;
+    }
+    
+    if (txtBackTexture) {
+        SDL_DestroyTexture(txtBackTexture) ;
+        txtBackTexture = nullptr ;
+    }
+    
+    if (bFontOpened && font) {
+        TTF_CloseFont(font) ;
+        font = nullptr ;
+    }
 }
 
 // Setters
@@ -30,15 +301,28 @@ SettingsUI &SettingsUI::setEventHandler(SDL_Event *evn) noexcept {
     return *this ;
 }
 
+// UI Background
+SettingsUI &SettingsUI::setUIBackgroundPath(std::string location) noexcept {
+    
+    return *this ;
+}
+
+
+SettingsUI &SettingsUI::setUIBackgroundSize(const int width, const int height) noexcept {
+    sbgWidth = width ;
+    sbgHeight = height ;
+    return *this ;
+}
+
 // Button Animation
 SettingsUI &SettingsUI::setButtonBaseTexture(SDL_Texture *button) noexcept {
-    if (!button) {
-        SDL_Log("Provided button is null [%s]\n", __FUNCTION__) ;
-        return *this ;
-    }
-    
-    btnBaseTexture = button ;
-    return *this ;
+  if (!button) {
+    SDL_Log("Provided button is null [%s]\n", __FUNCTION__);
+    return *this;
+  }
+
+  btnBaseTexture = button;
+  return *this;
 }
 
 SettingsUI &SettingsUI::setButtonHoverTexture(SDL_Texture *button) noexcept {
@@ -61,6 +345,12 @@ SettingsUI &SettingsUI::setButtonPressedTexture(SDL_Texture *button) noexcept {
     return *this ;
 }
 
+SettingsUI &SettingsUI::setButtonSize(const int width, const int height) noexcept {
+    btnWidth = width ;
+    btnHeight = height ;
+    return *this ;
+}
+
 // Font
 SettingsUI &SettingsUI::setFont(TTF_Font *font) noexcept {
     if (!font) {
@@ -79,57 +369,91 @@ SettingsUI &SettingsUI::setFont(TTF_Font *font) noexcept {
 }
 
 SettingsUI &SettingsUI::openFont(std::string location) noexcept {
-    if (font) {
-        if (bFontOpened) {
-            TTF_CloseFont(font) ;
-        }
-        font = nullptr ;
+    if (font && bFontOpened) {
+        TTF_CloseFont(font) ;
+        bFontOpened = false ;
     }
     
-    TTF_OpenFont(location.c_str(), nFontSize) ;
+    font = nullptr ;
+    
+    font = TTF_OpenFont(location.c_str(), nFontSize) ;
     bFontOpened = true ;
     return *this ;
 }
 
-RW::SettingsUI &RW::SettingsUI::setFontSize(const int size) noexcept {
+SettingsUI &SettingsUI::setFontSize(const int size) noexcept {
     nFontSize = size ;
     if (font) {
         TTF_SetFontSize(font, nFontSize) ;
     }
-    
     return *this ;
 }
 
 // Text
 SettingsUI &SettingsUI::setIncreaseText(std::string text) noexcept {
-    
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    txtIncreaseString = text ;
     return *this ;
 }
 
 SettingsUI &SettingsUI::setDecreaseText(std::string text) noexcept {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    txtDecreaseString = text ;
     return *this ;
 }
 
 
 SettingsUI &SettingsUI::setBgText(std::string text) noexcept {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    txtBgString = text ;
     return *this ;
 }
 
 SettingsUI &SettingsUI::setSFXText(std::string text) noexcept {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    txtSFXString = text ;
     return *this ;
 }
 
 
-SettingsUI &SettingsUI::setBgVolumeText(std::string text) noexcept {
+SettingsUI &SettingsUI::setBgVolumeText(const int volume) noexcept {
+    if (volume < 0)  {
+        SDL_Log("Volume can't ve negative [%s]\n", __FUNCTION__) ;
+        return *this ;
+    } else if (volume > 100) {
+        SDL_Log("Volume can't be higher than %%100 [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    txtBgVolumeString = std::format("%{}", volume) ;
     return *this ;
 }
 
-SettingsUI &SettingsUI::setSFXVolumeText(std::string text) noexcept {
+SettingsUI &SettingsUI::setSFXVolumeText(const int volume) noexcept {
+    if (volume < 0)  {
+        SDL_Log("Volume can't ve negative [%s]\n", __FUNCTION__) ;
+        return *this ;
+    } else if (volume > 100) {
+        SDL_Log("Volume can't be higher than %%100 [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    txtSFXVolumeString = std::format("%{}", volume) ;
     return *this ;
 }
 
@@ -139,6 +463,20 @@ SettingsUI &SettingsUI::setSFXVolumeText(std::string text) noexcept {
 
 // Functions
 bool SettingsUI::init() {
+    if (!initVars()) {
+        return false ;
+    }
+    
+    if (!initText()) {
+        return false ;
+    }
+    
+    if (!initButtons()) {
+        return false ;
+    }
+    
+    initSize() ;
+    
     return true ;
 }
 
