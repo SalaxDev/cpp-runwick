@@ -82,6 +82,7 @@ namespace RW {
         
         int btnWidth = 150, btnHeight = 80 ;
         int sbgWidth = 500, sbgHeight = 600 ; 
+        int nWinW, nWinH ;
         
         SDL_FRect txtIncreaseRect ;
         SDL_FRect txtDecreaseRect ;
@@ -111,6 +112,7 @@ namespace RW {
         // Setters
         SettingsUI &setRenderer(SDL_Renderer *rnd) noexcept ;
         SettingsUI &setEventHandler(SDL_Event *evn) noexcept ;
+        SettingsUI &setWindowSize(const int winW, const int winH) noexcept ;
         
         // UI Background
         SettingsUI &setUIBackgroundPath(std::string location) noexcept ;
