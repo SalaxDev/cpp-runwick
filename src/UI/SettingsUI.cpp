@@ -1,5 +1,6 @@
 #include "SettingsUI.hpp"
 
+#include <SDL3_image/SDL_image.h>
 #include <format>
 
 using namespace RW ;
@@ -199,6 +200,12 @@ bool SettingsUI::initText() {
 }
 
 bool SettingsUI::initButtons() {
+    sbgTexture = IMG_LoadTexture(rnd, sbgPath.c_str()) ;
+    if (!sbgTexture) {
+        SDL_Log("Failed to load Settings UI Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
     if (!btnBaseTexture) {
         SDL_Log("Button Base Texture is not set. Call SettingsUI::setButtonBaseTexture() [%s]\n", __FUNCTION__) ;
         return false ;
@@ -226,10 +233,18 @@ bool SettingsUI::initButtons() {
 }
 
 void SettingsUI::initSize() {
+    // Set Button sizes
     btnBgIncreaseRect.w = btnBgDecreaseRect.w = btnSFXInceraseRect.w = btnSFXDecreaseRect.w = btnBackRect.w = btnWidth ;
     btnBgIncreaseRect.h = btnBgDecreaseRect.h = btnSFXInceraseRect.h = btnSFXDecreaseRect.h = btnBackRect.h = btnHeight ;
     
+    // Center Background UI Alignment
+    //sbgRect.x
+    
+    // Center Button Alignment
+    
+    
     // Center Text Alignment
+    
     
     return ;
 }
@@ -239,6 +254,11 @@ void SettingsUI::initSize() {
 SettingsUI::SettingsUI(SDL_Renderer *rnd) : rnd(rnd) {}
 // Destructor
 SettingsUI::~SettingsUI() {
+    if (sbgTexture) {
+        SDL_DestroyTexture(sbgTexture) ;
+        sbgTexture = nullptr ;
+    }
+    
     if (txtIncreaseTexture) {
         SDL_DestroyTexture(txtIncreaseTexture) ;
         txtIncreaseTexture = nullptr ;
@@ -301,6 +321,22 @@ SettingsUI &SettingsUI::setEventHandler(SDL_Event *evn) noexcept {
     return *this ;
 }
 
+SettingsUI &SettingsUI::setWindowSize(const int winW, const int winH) noexcept {
+    if (winW <= 0) {
+        SDL_Log("Window width can't be lower than 1 [%s]\n", __FUNCTION__) ;
+    } else {
+        nWinW = winW ;
+    }
+    
+    if (winH <= 0) {
+        SDL_Log("Window height can't be lower than 1 [%s]\n", __FUNCTION__) ;
+    } else {
+        nWinH = winH ;
+    }
+    
+    return *this ;
+}
+
 // UI Background
 SettingsUI &SettingsUI::setUIBackgroundPath(std::string location) noexcept {
     
@@ -309,6 +345,16 @@ SettingsUI &SettingsUI::setUIBackgroundPath(std::string location) noexcept {
 
 
 SettingsUI &SettingsUI::setUIBackgroundSize(const int width, const int height) noexcept {
+    if (width <= 0) {
+        SDL_Log("Provided width can't be lower or equal to 0 [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    if (height <= 0) {
+        SDL_Log("Provided height can't be lower or equal to 0 [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
     sbgWidth = width ;
     sbgHeight = height ;
     return *this ;
