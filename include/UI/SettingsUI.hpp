@@ -3,13 +3,13 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+
 #include <string>
 
 namespace RW {
     class SettingsUI {
     private:
         // Booleans
-        bool bLoadFailed = false ;
         bool bFontOpened = false ;
         
         // SDL Variables
@@ -18,15 +18,23 @@ namespace RW {
         SDL_MouseButtonEvent *eMouse = nullptr ;
         
         // Textures
+        SDL_Texture *sbgTexture = nullptr ;
         
-        // Button Textures
-        SDL_Texture *btnInceraseTexture = nullptr ;
-        SDL_Texture *btnDecreaseTexture = nullptr ;
+        // Button Textures (No Cleanup)
+        SDL_Texture *btnBgInceraseTexture = nullptr ;
+        SDL_Texture *btnBgDecreaseTexture = nullptr ;
+        
+        SDL_Texture *btnSFXInceraseTexture = nullptr ;
+        SDL_Texture *btnSFXDecreaseTexture = nullptr ;
+        
+        SDL_Texture *btnBackTexture = nullptr ;
+        
         
         // No Cleanup - These will be pointed to existed Button in GameUI
         SDL_Texture *btnBaseTexture = nullptr ;
         SDL_Texture *btnHoverTexture = nullptr ;
         SDL_Texture *btnPressedTexture = nullptr ;
+        
         
         // Text Textures
         SDL_Texture *txtIncreaseTexture = nullptr ;
@@ -38,19 +46,42 @@ namespace RW {
         SDL_Texture *txtBgVolumeTexture = nullptr ;
         SDL_Texture *txtSFXVolumeTexture = nullptr ;
         
+        SDL_Texture *txtBackTexture = nullptr ;
+        
         SDL_Surface *surf = nullptr ;
         
+        // Texture location
+        std::string sbgPath ;
+        
         // Text Strings
-        std::string txtBgString ;
-        // TODO: Add text strings
+        std::string txtIncreaseString = "+" ;
+        std::string txtDecreaseString = "-" ;
+        
+        std::string txtBgString = "Background" ;
+        std::string txtSFXString = "SFX" ;
+        
+        std::string txtBgVolumeString ;
+        std::string txtSFXVolumeString ;
+        
+        std::string txtBackString = "Back" ;
+        
         // Font
         TTF_Font *font = nullptr ;
         int nFontSize = 20 ;
         
         
         // Size
-        SDL_FRect btnIncreaseRect ;
-        SDL_FRect btnDecreaseRect ;
+        SDL_FRect btnBgIncreaseRect ;
+        SDL_FRect btnBgDecreaseRect ;
+        
+        SDL_FRect btnSFXInceraseRect ;
+        SDL_FRect btnSFXDecreaseRect ;
+        SDL_FRect btnBackRect ;
+        
+        SDL_FRect sbgRect ;
+        
+        int btnWidth = 150, btnHeight = 80 ;
+        int sbgWidth = 500, sbgHeight = 600 ; 
         
         SDL_FRect txtIncreaseRect ;
         SDL_FRect txtDecreaseRect ;
@@ -60,6 +91,8 @@ namespace RW {
         
         SDL_FRect txtBgVolumeRect ;
         SDL_FRect txtSFXVolumeRect ;
+        
+        SDL_FRect txtBackRect ;
         
         // Color
         SDL_Color txtColor = {250, 230, 245, 255} ;
@@ -79,11 +112,15 @@ namespace RW {
         SettingsUI &setRenderer(SDL_Renderer *rnd) noexcept ;
         SettingsUI &setEventHandler(SDL_Event *evn) noexcept ;
         
+        // UI Background
+        SettingsUI &setUIBackgroundPath(std::string location) noexcept ;
+        SettingsUI &setUIBackgroundSize(const int width, const int height) noexcept ;
         
-        // Button Animation
+        // Button
         SettingsUI &setButtonBaseTexture(SDL_Texture *button) noexcept ;
         SettingsUI &setButtonHoverTexture(SDL_Texture *button) noexcept ;
         SettingsUI &setButtonPressedTexture(SDL_Texture *button) noexcept ;
+        SettingsUI &setButtonSize(const int width, const int height) noexcept ;
         
         // Font
         SettingsUI &setFont(TTF_Font *font) noexcept ;
@@ -97,8 +134,8 @@ namespace RW {
         SettingsUI &setBgText(std::string text) noexcept ;
         SettingsUI &setSFXText(std::string text) noexcept ;
         
-        SettingsUI &setBgVolumeText(std::string text) noexcept ;
-        SettingsUI &setSFXVolumeText(std::string text) noexcept ;
+        SettingsUI &setBgVolumeText(const int volume) noexcept ;
+        SettingsUI &setSFXVolumeText(const int volume) noexcept ;
         
         // Getters
         
