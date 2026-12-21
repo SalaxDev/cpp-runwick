@@ -170,6 +170,29 @@ void UI::initSize() {
 }
 
 bool UI::initSettingsUI() {
+    sUI.setBgText("Background")
+        .setSFXText("SFX")
+        .setIncreaseText("+")
+        .setDecreaseText("-")
+        .setRenderer(rnd)
+        .setEventHandler(evn)
+        .setBgVolumeText(*fBgVolume)
+        .setSFXVolumeText(*fSFXVolume)
+        .setButtonBaseTexture(btnBaseTexture)
+        .setButtonHoverTexture(btnHoverTexture)
+        .setButtonPressedTexture(btnPressedTexture)
+        .setButtonSize(btnWidth, btnHeight)
+        .setFontSize(20)
+        .setFont(font)
+        .setWindowSize(wWidth, wHeight)
+        .setUIBackgroundPath("data/UI/SettingsUI.png")
+        .setSFXAudio(fSFXVolume)
+        .setSFXTrack(sfxTrack)
+        .setBackgroundAudio(fBgVolume)
+        .SetBackgroundTrack(bgTrack) ;
+    if (!sUI.init()) {
+        return false ;
+    }
     return true ;
 }
 
@@ -484,6 +507,48 @@ UI &UI::setButtonExitLocation(int x, int y) noexcept {
     return *this ;
 }
 
+// Audio Setter
+UI &UI::setBackgroundAudio(float *volume) noexcept {
+    if (!volume) {
+        SDL_Log("Provided variable is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    fBgVolume = volume ;
+    return *this ;
+}
+
+UI &UI::setSFXAudio(float *volume) noexcept {
+    if (!volume) {
+        SDL_Log("Provided variable is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    fSFXVolume = volume ;
+    return *this ;
+}
+
+UI &UI::SetBackgroundTrack(MIX_Track *track) noexcept {
+    if (!track) {
+        SDL_Log("Provided track is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    bgTrack = track ;
+    return *this ;
+}
+
+UI &UI::setSFXTrack(MIX_Track *track) noexcept {
+    if (!track) {
+        SDL_Log("Provided track is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    sfxTrack = track ;
+    return *this ;
+}
+
+
 // Functions
 bool UI::init() {
     if (!rnd) {
@@ -506,6 +571,11 @@ bool UI::init() {
     
     initSize() ;
     eMouse = &evn->button ;
+    
+    if (!initSettingsUI()) {
+        return false ;
+    }
+    
     return true ;
 }
 
@@ -514,126 +584,146 @@ void UI::update() {
         return ;
     }
     
-    switch(evn->type) {
-        
-        // Mouse Movement
-        case SDL_EVENT_MOUSE_MOTION: {
-            if (mouseOnRect(btnStartRect)) {
-                bStartHovered = true ;
-            } else {
-                bStartHovered = false ;
-            }
-            
-            if (mouseOnRect(btnSettingsRect)) {
-                bSettingsHovered = true ;
-            } else {
-                bSettingsHovered = false ;
-            }
-            
-            if (mouseOnRect(btnCreditsRect)) {
-                bCreditsHovered = true ;
-            } else {
-                bCreditsHovered = false ;
-            }
-            
-            if (mouseOnRect(btnExitRect)) {
-                bExitHovered = true ;
-            } else {
-                bExitHovered = false ;
-            }
-            
-            break ;
-        }
-        
-        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
-            if (eMouse->button == SDL_BUTTON_LEFT) {
-                if (mouseOnRect(btnStartRect)) {
-                    bStartPressed = true ;
-                }
-                if (mouseOnRect(btnSettingsRect)) {
-                    bSettingsPressed = true ;
-                }
-                if (mouseOnRect(btnCreditsRect)) {
-                    bCreditsPressed = true ;
-                }
-                if (mouseOnRect(btnExitRect)) {
-                    bExitPressed = true ;
-                }
-            }
-            break ;
-        }
-        
-        case SDL_EVENT_MOUSE_BUTTON_UP: {
-            if (eMouse->button == SDL_BUTTON_LEFT) {
-                if (bStartPressed) {
-                    bStartPressed = false ;
+    switch(eMenu) {
+        case MenuUI::MAIN: {
+            switch(evn->type) {
+                
+                // Mouse Movement
+                case SDL_EVENT_MOUSE_MOTION: {
                     if (mouseOnRect(btnStartRect)) {
-                        bStartRequest = true ;
+                        bStartHovered = true ;
+                    } else {
+                        bStartHovered = false ;
                     }
-                }
-                
-                if (bSettingsPressed) {
-                    bSettingsPressed = false ;
+                    
                     if (mouseOnRect(btnSettingsRect)) {
-                        bSettingsRequest = true ;
+                        bSettingsHovered = true ;
+                    } else {
+                        bSettingsHovered = false ;
                     }
-                }
-                
-                if (bCreditsPressed) {
-                    bCreditsPressed = false ;
+                    
                     if (mouseOnRect(btnCreditsRect)) {
-                        bCreditsRequest = true ;
+                        bCreditsHovered = true ;
+                    } else {
+                        bCreditsHovered = false ;
                     }
-                }
-                
-                if (bExitPressed) {
-                    bExitPressed = false ;
+                    
                     if (mouseOnRect(btnExitRect)) {
-                        bExitRequest = true ;
+                        bExitHovered = true ;
+                    } else {
+                        bExitHovered = false ;
                     }
+                    
+                    break ;
                 }
                 
+                case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+                    if (eMouse->button == SDL_BUTTON_LEFT) {
+                        if (mouseOnRect(btnStartRect)) {
+                            bStartPressed = true ;
+                        }
+                        if (mouseOnRect(btnSettingsRect)) {
+                            bSettingsPressed = true ;
+                        }
+                        if (mouseOnRect(btnCreditsRect)) {
+                            bCreditsPressed = true ;
+                        }
+                        if (mouseOnRect(btnExitRect)) {
+                            bExitPressed = true ;
+                        }
+                    }
+                    break ;
+                }
+                
+                case SDL_EVENT_MOUSE_BUTTON_UP: {
+                    if (eMouse->button == SDL_BUTTON_LEFT) {
+                        if (bStartPressed) {
+                            bStartPressed = false ;
+                            if (mouseOnRect(btnStartRect)) {
+                                bStartRequest = true ;
+                            }
+                        }
+                        
+                        if (bSettingsPressed) {
+                            bSettingsPressed = false ;
+                            if (mouseOnRect(btnSettingsRect)) {
+                                bSettingsRequest = true ;
+                            }
+                        }
+                        
+                        if (bCreditsPressed) {
+                            bCreditsPressed = false ;
+                            if (mouseOnRect(btnCreditsRect)) {
+                                bCreditsRequest = true ;
+                            }
+                        }
+                        
+                        if (bExitPressed) {
+                            bExitPressed = false ;
+                            if (mouseOnRect(btnExitRect)) {
+                                bExitRequest = true ;
+                            }
+                        }
+                        
+                    }
+                    break ;
+                }
+                
+                default: {
+                    break ;
+                }
+            }
+            
+            
+            if (bStartPressed) {
+                btnStartTexture = btnPressedTexture ;
+            } else if (bStartHovered) {
+                btnStartTexture = btnHoverTexture ;
+            } else {
+                btnStartTexture = btnBaseTexture ;
+            }
+            
+            if (bSettingsPressed) {
+                btnSettingsTexture = btnPressedTexture ;
+            } else if (bSettingsHovered) {
+                btnSettingsTexture = btnHoverTexture ;
+            } else {
+                btnSettingsTexture = btnBaseTexture ;
+            }
+            
+            if (bCreditsPressed) {
+                btnCreditsTexture = btnPressedTexture ;
+            } else if (bCreditsHovered) {
+                btnCreditsTexture = btnHoverTexture ;
+            }  else {
+                btnCreditsTexture = btnBaseTexture ;
+            }
+            
+            if (bExitPressed) {
+                btnExitTexture = btnPressedTexture ;
+            } else if (bExitHovered) {
+                btnExitTexture = btnHoverTexture ;
+            } else {
+                btnExitTexture = btnBaseTexture ;
             }
             break ;
         }
         
-        default: {
+        case MenuUI::SETTINGS: {
+            sUI.update() ;
+            break ;
+        }
+        
+        case MenuUI::CREDITS: {
+            break ;
+        }
+        
+        [[unlikely]] default: {
+            SDL_Log("Invalid enum [%s Int: %d]\n", __FUNCTION__, static_cast<int>(eMenu)) ;
             break ;
         }
     }
     
-    
-    if (bStartPressed) {
-        btnStartTexture = btnPressedTexture ;
-    } else if (bStartHovered) {
-        btnStartTexture = btnHoverTexture ;
-    } else {
-        btnStartTexture = btnBaseTexture ;
-    }
-    
-    if (bSettingsPressed) {
-        btnSettingsTexture = btnPressedTexture ;
-    } else if (bSettingsHovered) {
-        btnSettingsTexture = btnHoverTexture ;
-    } else {
-        btnSettingsTexture = btnBaseTexture ;
-    }
-    
-    if (bCreditsPressed) {
-        btnCreditsTexture = btnPressedTexture ;
-    } else if (bCreditsHovered) {
-        btnCreditsTexture = btnHoverTexture ;
-    }  else {
-        btnCreditsTexture = btnBaseTexture ;
-    }
-    
-    if (bExitPressed) {
-        btnExitTexture = btnPressedTexture ;
-    } else if (bExitHovered) {
-        btnExitTexture = btnHoverTexture ;
-    } else {
-        btnExitTexture = btnBaseTexture ;
-    }
 }
 
 void UI::render() {
@@ -660,6 +750,7 @@ void UI::render() {
         }
         
         case SETTINGS: {
+            sUI.render() ;
             break ;
         }
         
