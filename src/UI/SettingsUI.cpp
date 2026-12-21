@@ -34,7 +34,7 @@ bool SettingsUI::initText() {
     
     // Text Increase Texture
     surf = TTF_RenderText_Blended(font, txtIncreaseString.c_str(), txtIncreaseString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -58,7 +58,7 @@ bool SettingsUI::initText() {
     
     // Text Decrease Texture
     surf = TTF_RenderText_Blended(font, txtDecreaseString.c_str(), txtDecreaseString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -82,7 +82,7 @@ bool SettingsUI::initText() {
     
     // Text Bg Texture
     surf = TTF_RenderText_Blended(font, txtBgString.c_str(), txtBgString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -105,7 +105,7 @@ bool SettingsUI::initText() {
     
     // Text SFX Texture
     surf = TTF_RenderText_Blended(font, txtSFXString.c_str(), txtSFXString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -129,7 +129,7 @@ bool SettingsUI::initText() {
     
     // Text BgVolume Texture
     surf = TTF_RenderText_Blended(font, txtBgVolumeString.c_str(), txtBgVolumeString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -152,7 +152,7 @@ bool SettingsUI::initText() {
     
     // Text SFXVolume Texture
     surf = TTF_RenderText_Blended(font, txtSFXVolumeString.c_str(), txtSFXVolumeString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -175,7 +175,7 @@ bool SettingsUI::initText() {
     
     // Text Back Texture
     surf = TTF_RenderText_Blended(font, txtBackString.c_str(), txtBackString.length(), txtColor) ;
-    if (surf) {
+    if (!surf) {
         SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
@@ -221,13 +221,11 @@ bool SettingsUI::initButtons() {
         return false ;
     }
     
-    txtIncreaseTexture = btnBaseTexture ;
-    txtDecreaseTexture = btnBaseTexture ;
-    txtBgTexture = btnBaseTexture ;
-    txtSFXTexture = btnBaseTexture ;
-    txtBgVolumeTexture = btnBaseTexture ;
-    txtSFXVolumeTexture = btnBaseTexture ;
-    txtBackTexture = btnBaseTexture ;
+    btnBgInceraseTexture = btnBaseTexture ;
+    btnBgDecreaseTexture = btnBaseTexture ;
+    btnSFXInceraseTexture = btnBaseTexture ;
+    btnSFXDecreaseTexture = btnBaseTexture ;
+    btnBackTexture = btnBaseTexture ;
     
     return true ;
 }
@@ -238,13 +236,30 @@ void SettingsUI::initSize() {
     btnBgIncreaseRect.h = btnBgDecreaseRect.h = btnSFXInceraseRect.h = btnSFXDecreaseRect.h = btnBackRect.h = btnHeight ;
     
     // Center Background UI Alignment
-    //sbgRect.x
+    sbgRect.w = sbgWidth ;
+    sbgRect.h = sbgHeight ;
     
-    // Center Button Alignment
+    sbgRect.x = (nWinW - sbgRect.w) / 2.f ;
+    sbgRect.y = (nWinH - sbgRect.h) / 2.f ;
+    
+    // Text Alignment
+    txtBgRect.x = sbgRect.x + 20 ;
+    txtBgRect.y = sbgRect.y + 50 ;
+    
+    txtSFXRect.x = sbgRect.x + 20 ;
+    txtSFXRect.y = txtBgRect.y + 50 ;
     
     
-    // Center Text Alignment
+    // Button Alignment
+    btnBgDecreaseRect.x = txtBgRect.x + txtBgRect.w + 30 ;
+    btnBgDecreaseRect.y = txtBgRect.h - (btnBgDecreaseRect.h / 2.f) ;
     
+    btnBgIncreaseRect.x = btnBgDecreaseRect.x + btnBgDecreaseRect.w + 30 ;
+    btnBgIncreaseRect.y = btnBgDecreaseRect.y ;
+    
+    // Center Button Text Alignment
+    
+    // TODO: add Alignment and rectangle location
     
     return ;
 }
@@ -339,7 +354,12 @@ SettingsUI &SettingsUI::setWindowSize(const int winW, const int winH) noexcept {
 
 // UI Background
 SettingsUI &SettingsUI::setUIBackgroundPath(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    sbgPath = location ;
     return *this ;
 }
 
@@ -401,6 +421,11 @@ SettingsUI &SettingsUI::setButtonSize(const int width, const int height) noexcep
 SettingsUI &SettingsUI::setFont(TTF_Font *font) noexcept {
     if (!font) {
         SDL_Log("Provided font is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    if (this->font == font) {
+        SDL_Log("Provided font is duplicated [%s]\n", __FUNCTION__) ;
         return *this ;
     }
     
@@ -503,6 +528,51 @@ SettingsUI &SettingsUI::setSFXVolumeText(const int volume) noexcept {
     return *this ;
 }
 
+SettingsUI &SettingsUI::setBackgroundAudio(float *volume) noexcept {
+    if (!volume) {
+        SDL_Log("Provided variable is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    fBgVolume = volume ;
+    
+    return *this ;
+}
+
+SettingsUI &SettingsUI::setSFXAudio(float *volume) noexcept {
+    if (!volume) {
+        SDL_Log("Provided variable is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    fSFXVolume = volume ;
+    
+    return *this ;
+}
+
+SettingsUI &SettingsUI::SetBackgroundTrack(MIX_Track *track) noexcept {
+    if (!track) {
+        SDL_Log("Provided track is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    bgTrack = track ;
+    
+    return *this ;
+}
+
+SettingsUI &SettingsUI::setSFXTrack(MIX_Track *track) noexcept {
+    if (!track) {
+        SDL_Log("Provided track is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    sfxTrack = track ;
+    return *this ;
+    
+    return *this ;
+}
+
 // Getters
 
 
@@ -532,4 +602,11 @@ void SettingsUI::update() {
 
 void SettingsUI::render() {
     
+    // UI Background
+    SDL_RenderTexture(rnd, sbgTexture, nullptr, &sbgRect) ;
+    
+    // Audio Text
+    SDL_RenderTexture(rnd, txtBgTexture, nullptr, &txtBgRect) ;
+    SDL_RenderTexture(rnd, txtSFXTexture, nullptr, &txtSFXRect) ;
+    // TODO: Add Other textures to render
 }
