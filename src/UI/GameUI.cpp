@@ -169,7 +169,11 @@ void UI::initSize() {
     textExitRect.y = btnExitRect.y + (btnExitRect.h - textExitRect.h) / 2.f ;
 }
 
-bool RW::UI::mouseOnRect(SDL_FRect &target) noexcept {
+bool UI::initSettingsUI() {
+    return true ;
+}
+
+bool UI::mouseOnRect(SDL_FRect &target) noexcept {
     if (eMouse->x >= target.x && // Left Side
         eMouse->x <= target.x + target.w && // Right Side
         eMouse->y >= target.y && // Upper Side
@@ -247,7 +251,7 @@ bool UI::exitRequested() const noexcept {
     return bExitRequest ;
 }
 
-bool RW::UI::getVisibility() const noexcept {
+bool UI::getVisibility() const noexcept {
     return bVisible ;
 }
 
@@ -299,22 +303,22 @@ UI &UI::setEventHandler(SDL_Event *evn) noexcept {
     return *this ;
 }
 
-RW::UI &RW::UI::setCurrentUI(MenuUI menu) noexcept {
+UI &UI::setCurrentUI(MenuUI menu) noexcept {
     eMenu = menu ;
     return *this ;
 }
 
-RW::UI &RW::UI::resetStartRequest() noexcept {
+UI &UI::resetStartRequest() noexcept {
     bStartRequest = false ;
     return *this ;
 }
 
-RW::UI &RW::UI::resetSettingsRequest() noexcept {
+UI &UI::resetSettingsRequest() noexcept {
     bSettingsRequest = false ;
     return *this ;
 }
 
-RW::UI &RW::UI::resetCreditsRequest() noexcept {
+UI &UI::resetCreditsRequest() noexcept {
     bCreditsRequest = false ;
     return *this ;
 }
@@ -324,7 +328,7 @@ UI &UI::resetExitRequest() noexcept {
     return *this;
 }
 
-RW::UI &RW::UI::resetAllRequest() noexcept {
+UI &UI::resetAllRequest() noexcept {
     bStartRequest = false ;
     bSettingsRequest = false ;
     bCreditsRequest = false ;
