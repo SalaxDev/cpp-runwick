@@ -2,6 +2,7 @@
 #define SETTINGSUI_HPP
 
 #include <SDL3/SDL.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <string>
@@ -81,7 +82,7 @@ namespace RW {
         SDL_FRect sbgRect ;
         
         int btnWidth = 150, btnHeight = 80 ;
-        int sbgWidth = 500, sbgHeight = 600 ; 
+        int sbgWidth = 800, sbgHeight = 550 ; 
         int nWinW, nWinH ;
         
         SDL_FRect txtIncreaseRect ;
@@ -97,6 +98,12 @@ namespace RW {
         
         // Color
         SDL_Color txtColor = {250, 230, 245, 255} ;
+        
+        // Audio (No cleanup)
+        float *fBgVolume = nullptr ;
+        float *fSFXVolume = nullptr ;
+        MIX_Track *bgTrack = nullptr ;
+        MIX_Track *sfxTrack = nullptr ;
         
         // Private Functions
         bool initVars() ;
@@ -138,6 +145,12 @@ namespace RW {
         
         SettingsUI &setBgVolumeText(const int volume) noexcept ;
         SettingsUI &setSFXVolumeText(const int volume) noexcept ;
+        
+        // Audio Setter
+        SettingsUI &setBackgroundAudio(float *volume) noexcept ;
+        SettingsUI &setSFXAudio(float *volume) noexcept ;
+        SettingsUI &SetBackgroundTrack(MIX_Track *track) noexcept ;
+        SettingsUI &setSFXTrack(MIX_Track *track) noexcept ;
         
         // Getters
         
