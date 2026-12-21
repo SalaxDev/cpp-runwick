@@ -4,7 +4,10 @@
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
+
 #include <string>
+
+#include "SettingsUI.hpp"
 
 namespace RW {
     enum class MenuUI {
@@ -37,6 +40,9 @@ namespace RW {
         
         // UI Status
         MenuUI eMenu = MenuUI::MAIN ;
+        
+        // UI
+        RW::SettingsUI SUI ;
         
         // Window Settings
         int wWidth, wHeight ;
@@ -103,6 +109,7 @@ namespace RW {
         bool loadTexts() ;
         bool loadButtons() ;
         void initSize() ;
+        bool initSettingsUI() ;
         bool mouseOnRect(SDL_FRect &target) noexcept ;
     public:
         // Constructor
