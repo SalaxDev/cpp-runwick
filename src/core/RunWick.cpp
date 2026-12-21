@@ -4,8 +4,8 @@
 #include <SDL3_mixer/SDL_mixer.h>
 
 // Private Functions
+
 // Track Callback
-// Callback Functions
 void trackCallback(void *userdata, MIX_Track *track) {
     MIX_PlayTrack(track, 0) ;
 }
@@ -241,7 +241,11 @@ bool RunWick::initUI() {
         .setTextExitString("Exit")
         .setButtonBaseTextureLocation("data/UI/buttonLong_beige.png")
         .setButtonHoverTextureLocation("data/UI/buttonLong_beige.png")
-        .setButtonPressedTextureLocation("data/UI/buttonLong_beige.png") ;
+        .setButtonPressedTextureLocation("data/UI/buttonLong_beige.png")
+        .setBackgroundAudio(&fVolume)
+        .SetBackgroundTrack(track)
+        .setSFXAudio(player->getAudioVolume())
+        .setSFXTrack(player->getAudioTrack()) ;
     if (!ui->init()) {
         ui->setVisibility(false) ;
     }
@@ -265,6 +269,7 @@ void RunWick::updateEvent(float dt) {
                     case SDL_SCANCODE_ESCAPE: {
                         if (!bRenderSimpleMessage) {
                             ui->setVisibility(!ui->getVisibility()) ;
+                            ui->setCurrentUI(RW::MenuUI::MAIN) ;
                         }
                         break ;
                     }
