@@ -302,7 +302,7 @@ void RunWick::updateEvent(float dt) {
             }
         } else if (ui->settingsRequested()) {
             ui->resetAllRequest() ;
-            SDL_Log("Settings\n") ;
+            ui->setCurrentUI(RW::MenuUI::SETTINGS) ;
         } else if (ui->creditsRequested()) {
             ui->resetAllRequest() ;
             SDL_Log("Credits\n") ;
