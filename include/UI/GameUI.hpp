@@ -3,6 +3,7 @@
 
 #include <SDL3/SDL.h>
 #include <SDL3_image/SDL_image.h>
+#include <SDL3_mixer/SDL_mixer.h>
 #include <SDL3_ttf/SDL_ttf.h>
 
 #include <string>
@@ -42,7 +43,7 @@ namespace RW {
         MenuUI eMenu = MenuUI::MAIN ;
         
         // UI
-        RW::SettingsUI SUI ;
+        RW::SettingsUI sUI ;
         
         // Window Settings
         int wWidth, wHeight ;
@@ -100,6 +101,11 @@ namespace RW {
         std::string btnHoverTextureLocation ;
         std::string btnPressedTextureLocation ;
         
+        // Audio (No cleanup)
+        float *fBgVolume = nullptr ;
+        float *fSFXVolume = nullptr ;
+        MIX_Track *bgTrack = nullptr ;
+        MIX_Track *sfxTrack = nullptr ;
         
         // Font
         TTF_Font *font = nullptr ;
@@ -162,6 +168,12 @@ namespace RW {
         UI &setButtonSettingsLocation(int x, int y) noexcept ;
         UI &setButtonCreditsLocation(int x, int y) noexcept ;
         UI &setButtonExitLocation(int x, int y) noexcept ;
+        
+        // Audio Setter
+        UI &setBackgroundAudio(float *volume) noexcept ;
+        UI &setSFXAudio(float *volume) noexcept ;
+        UI &SetBackgroundTrack(MIX_Track *track) noexcept ;
+        UI &setSFXTrack(MIX_Track *track) noexcept ;
         
         // Functions
         bool init() ;
