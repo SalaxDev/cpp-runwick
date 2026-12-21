@@ -577,8 +577,12 @@ bool Player::isAlive() noexcept {
     return bAlive ;
 }
 
-float RW::Player::getAudioVolume() const noexcept {
-    return audio_volume ;
+float *Player::getAudioVolume() noexcept {
+    return &audio_volume ;
+}
+
+MIX_Track *Player::getAudioTrack() noexcept {
+    return track ;
 }
 
 // Functions
