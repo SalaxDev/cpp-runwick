@@ -25,7 +25,7 @@ namespace RW {
         SDL_Texture *btnBgIncreaseTexture = nullptr ;
         SDL_Texture *btnBgDecreaseTexture = nullptr ;
         
-        SDL_Texture *btnSFXInceraseTexture = nullptr ;
+        SDL_Texture *btnSFXIIncreaseTexture = nullptr ;
         SDL_Texture *btnSFXDecreaseTexture = nullptr ;
         
         SDL_Texture *btnBackTexture = nullptr ;
@@ -97,7 +97,7 @@ namespace RW {
         SDL_FRect txtBackRect ;
         
         // Color
-        SDL_Color txtColor = {250, 230, 245, 255} ;
+        SDL_Color txtColor = {30, 10, 20, 255} ;
         
         // Audio (No cleanup)
         float *fBgVolume = nullptr ;
