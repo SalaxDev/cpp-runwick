@@ -77,7 +77,7 @@ namespace RW {
         
         SDL_FRect btnSFXIncreaseRect ;
         SDL_FRect btnSFXDecreaseRect ;
-        SDL_FRect btnBackRect ;
+        SDL_FRect btnBackRect = {0, 0, 80, 50} ;
         
         SDL_FRect sbgRect ;
         
@@ -85,8 +85,11 @@ namespace RW {
         int sbgWidth = 800, sbgHeight = 550 ; 
         int nWinW, nWinH ;
         
-        SDL_FRect txtIncreaseRect ;
-        SDL_FRect txtDecreaseRect ;
+        SDL_FRect txtBgIncreaseRect ;
+        SDL_FRect txtBgDecreaseRect ;
+        
+        SDL_FRect txtSFXIncreaseRect ;
+        SDL_FRect txtSFXDecreaseRect ;
         
         SDL_FRect txtBgRect ;
         SDL_FRect txtSFXRect ;
