@@ -22,7 +22,7 @@ namespace RW {
         SDL_Texture *sbgTexture = nullptr ;
         
         // Button Textures (No Cleanup)
-        SDL_Texture *btnBgInceraseTexture = nullptr ;
+        SDL_Texture *btnBgIncreaseTexture = nullptr ;
         SDL_Texture *btnBgDecreaseTexture = nullptr ;
         
         SDL_Texture *btnSFXInceraseTexture = nullptr ;
