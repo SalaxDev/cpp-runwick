@@ -75,7 +75,7 @@ namespace RW {
         SDL_FRect btnBgIncreaseRect ;
         SDL_FRect btnBgDecreaseRect ;
         
-        SDL_FRect btnSFXInceraseRect ;
+        SDL_FRect btnSFXIncreaseRect ;
         SDL_FRect btnSFXDecreaseRect ;
         SDL_FRect btnBackRect ;
         
