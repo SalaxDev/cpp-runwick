@@ -40,8 +40,8 @@ bool SettingsUI::initText() {
     }
     
     // Set Size
-    txtIncreaseRect.w = surf->w ;
-    txtIncreaseRect.h = surf->h ;
+    txtBgIncreaseRect.w = txtSFXIncreaseRect.w = surf->w ;
+    txtBgIncreaseRect.h = txtSFXIncreaseRect.h = surf->h ;
     
     txtIncreaseTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
     if (!txtIncreaseTexture) {
@@ -64,9 +64,9 @@ bool SettingsUI::initText() {
     }
     
     // Set Size
-    txtDecreaseRect.w = surf->w ;
-    txtDecreaseRect.h = surf->h ;
-    
+    txtBgDecreaseRect.w = txtSFXDecreaseRect.w = surf->w ;
+    txtBgDecreaseRect.h = txtSFXDecreaseRect.h = surf->h ;
+
     txtDecreaseTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
     if (!txtDecreaseTexture) {
         SDL_Log("Failed to load Decrease texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
@@ -221,9 +221,9 @@ bool SettingsUI::initButtons() {
         return false ;
     }
     
-    btnBgInceraseTexture = btnBaseTexture ;
+    btnBgIncreaseTexture = btnBaseTexture ;
     btnBgDecreaseTexture = btnBaseTexture ;
-    btnSFXInceraseTexture = btnBaseTexture ;
+    btnSFXIncreaseTexture = btnBaseTexture ;
     btnSFXDecreaseTexture = btnBaseTexture ;
     btnBackTexture = btnBaseTexture ;
     
@@ -232,8 +232,8 @@ bool SettingsUI::initButtons() {
 
 void SettingsUI::initSize() {
     // Set Button sizes
-    btnBgIncreaseRect.w = btnBgDecreaseRect.w = btnSFXInceraseRect.w = btnSFXDecreaseRect.w = btnBackRect.w = btnWidth ;
-    btnBgIncreaseRect.h = btnBgDecreaseRect.h = btnSFXInceraseRect.h = btnSFXDecreaseRect.h = btnBackRect.h = btnHeight ;
+    btnBgIncreaseRect.w = btnBgDecreaseRect.w = btnSFXIncreaseRect.w = btnSFXDecreaseRect.w = btnWidth ;
+    btnBgIncreaseRect.h = btnBgDecreaseRect.h = btnSFXIncreaseRect.h = btnSFXDecreaseRect.h = btnHeight ;
     
     // Center Background UI Alignment
     sbgRect.w = sbgWidth ;
@@ -251,15 +251,44 @@ void SettingsUI::initSize() {
     
     
     // Button Alignment
-    btnBgDecreaseRect.x = txtBgRect.x + txtBgRect.w + 30 ;
-    btnBgDecreaseRect.y = txtBgRect.h - (btnBgDecreaseRect.h / 2.f) ;
     
-    btnBgIncreaseRect.x = btnBgDecreaseRect.x + btnBgDecreaseRect.w + 30 ;
+    // Background Button
+    btnBgDecreaseRect.x = txtBgRect.x + txtBgRect.w + 30 ;
+    btnBgDecreaseRect.y = txtBgRect.y - (btnBgDecreaseRect.h - txtBgRect.h) / 2.f ;
+    
+    btnBgIncreaseRect.x = btnBgDecreaseRect.x + btnBgDecreaseRect.w + 20 ;
     btnBgIncreaseRect.y = btnBgDecreaseRect.y ;
+    
+    // SFX Button
+    btnSFXDecreaseRect.x = txtSFXRect.x + txtSFXRect.w + 30 ;
+    btnSFXDecreaseRect.y = txtSFXRect.y - (btnSFXDecreaseRect.h - txtSFXRect.h) / 2.f ;
+    
+    btnSFXIncreaseRect.x = btnSFXDecreaseRect.x + btnSFXDecreaseRect.w + 20 ;
+    btnSFXIncreaseRect.y = btnSFXDecreaseRect.y ;
+    
+    // Back Button
+    btnBackRect.x = sbgRect.x + (sbgRect.w - btnBackRect.w) / 2.f ;
+    btnBackRect.y = sbgRect.y + (sbgRect.h - btnBackRect.h) - 20 ;
     
     // Center Button Text Alignment
     
-    // TODO: add Alignment and rectangle location
+    // Background
+    txtBgIncreaseRect.x = btnBgIncreaseRect.x + (btnBgIncreaseRect.w - txtBgIncreaseRect.w) / 2.f ;
+    txtBgIncreaseRect.y = btnBgIncreaseRect.y + (btnBgIncreaseRect.h - txtBgIncreaseRect.h) / 2.f ;
+    
+    txtBgDecreaseRect.x = btnBgDecreaseRect.x + (btnBgDecreaseRect.w - txtBgDecreaseRect.w) / 2.f ;
+    txtBgDecreaseRect.y = btnBgDecreaseRect.y + (btnBgDecreaseRect.h - txtBgDecreaseRect.h) / 2.f ;
+    
+    // SFX
+    txtSFXIncreaseRect.x = btnSFXIncreaseRect.x + (btnSFXIncreaseRect.w - txtSFXIncreaseRect.w) / 2.f ;
+    txtSFXIncreaseRect.y = btnSFXIncreaseRect.y + (btnSFXIncreaseRect.h - txtSFXIncreaseRect.h) / 2.f ;
+    
+    txtSFXDecreaseRect.x = btnSFXDecreaseRect.x + (btnSFXDecreaseRect.w - txtSFXDecreaseRect.w) / 2.f ;
+    txtSFXDecreaseRect.y = btnSFXDecreaseRect.y + (btnSFXDecreaseRect.h - txtSFXDecreaseRect.h) / 2.f ;
+    
+    // Back
+    txtBackRect.x = btnBackRect.x + (btnBackRect.w - txtBackRect.w) / 2.f ;
+    txtBackRect.y = btnBackRect.y + (btnBackRect.h - txtBackRect.h) / 2.f ;
     
     return ;
 }
@@ -568,7 +597,6 @@ SettingsUI &SettingsUI::setSFXTrack(MIX_Track *track) noexcept {
     }
     
     sfxTrack = track ;
-    return *this ;
     
     return *this ;
 }
@@ -609,4 +637,30 @@ void SettingsUI::render() {
     SDL_RenderTexture(rnd, txtBgTexture, nullptr, &txtBgRect) ;
     SDL_RenderTexture(rnd, txtSFXTexture, nullptr, &txtSFXRect) ;
     // TODO: Add Other textures to render
+    
+    // Buttons
+    
+    // Background Button
+    SDL_RenderTexture(rnd, btnBgDecreaseTexture, nullptr, &btnBgDecreaseRect) ;
+    SDL_RenderTexture(rnd, btnBgIncreaseTexture, nullptr, &btnBgIncreaseRect) ;
+    
+    // SFX Button
+    SDL_RenderTexture(rnd, btnSFXIncreaseTexture, nullptr, &btnSFXIncreaseRect) ;
+    SDL_RenderTexture(rnd, btnSFXDecreaseTexture, nullptr, &btnSFXDecreaseRect) ;
+    
+    // Back Button
+    SDL_RenderTexture(rnd, btnBackTexture, nullptr, &btnBackRect) ;
+    
+    // Texts
+    
+    // Background Text
+    SDL_RenderTexture(rnd, txtDecreaseTexture, nullptr, &txtBgDecreaseRect) ;
+    SDL_RenderTexture(rnd, txtIncreaseTexture, nullptr, &txtBgIncreaseRect) ;
+    
+    // SFX Text
+    SDL_RenderTexture(rnd, txtIncreaseTexture, nullptr, &txtSFXIncreaseRect) ;
+    SDL_RenderTexture(rnd, txtDecreaseTexture, nullptr, &txtSFXDecreaseRect) ;
+    
+    // Back Text
+    SDL_RenderTexture(rnd, txtBackTexture, nullptr, &txtBackRect) ;
 }
