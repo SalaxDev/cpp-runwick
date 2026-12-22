@@ -293,6 +293,17 @@ void SettingsUI::initSize() {
     return ;
 }
 
+bool SettingsUI::mouseOnRect(const SDL_FRect &tar) const noexcept {
+    if (eMouse->x >= tar.x && // Left Side
+        eMouse->x <= tar.x + tar.w && // Right Side
+        eMouse->y >= tar.y && // Upper Side
+        eMouse->y <= tar.y + tar.h // Lower Side
+    ) {
+        return true ;
+    }
+    
+    return false ;
+}
 
 // Constructor
 SettingsUI::SettingsUI(SDL_Renderer *rnd) : rnd(rnd) {}
@@ -603,8 +614,6 @@ SettingsUI &SettingsUI::setSFXTrack(MIX_Track *track) noexcept {
 
 // Getters
 
-
-
 // Functions
 bool SettingsUI::init() {
     if (!initVars()) {
@@ -625,7 +634,118 @@ bool SettingsUI::init() {
 }
 
 void SettingsUI::update() {
+    switch(evn->type) {
+        
+        // Mouse Movement
+        case SDL_EVENT_MOUSE_MOTION: {
+            if (mouseOnRect(btnBgIncreaseRect)) {
+                bBtnBgIncreaseHovered = true ;
+            } else {
+                bBtnBgIncreaseHovered = false ;
+            }
+            
+            if (mouseOnRect(btnBgDecreaseRect)) {
+                bBtnBgDecreaseHovered = true ;
+            } else {
+                bBtnBgDecreaseHovered = false ;
+            }
+            
+            if (mouseOnRect(btnSFXIncreaseRect)) {
+                bBtnSFXIncreaseHovered = true ;
+            } else {
+                bBtnSFXIncreaseHovered = false ;
+            }
+            
+            if (mouseOnRect(btnSFXDecreaseRect)) {
+                bBtnSFXDecreaseHovered = true ;
+            } else {
+                bBtnSFXDecreaseHovered = false ;
+            }
+            
+            if (mouseOnRect(btnBackRect)) {
+                bBtnBackHovered = true ;
+            } else {
+                bBtnBackHovered = false ;
+            }
+            
+            
+            
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            if (eMouse->button == SDL_BUTTON_LEFT) {
+                
+                if (mouseOnRect(btnBgIncreaseRect)) {
+                    bBtnBgIncreasePressed = true ;
+                }
+                
+                if (mouseOnRect(btnBgDecreaseRect)) {
+                    bBtnBgDecreasePressed = true ;
+                }
+                
+                if (mouseOnRect(btnSFXIncreaseRect)) {
+                    bBtnSFXIncreasePressed = true ;
+                }
+                
+                if (mouseOnRect(btnSFXDecreaseRect)) {
+                    bBtnSFXDecreasePressed = true ;
+                }
+                
+                if (mouseOnRect(btnBackRect)) {
+                    bBtnBackPressed = true ;
+                }
+            }
+            
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            
+            if (bBtnBgIncreasePressed) {
+                bBtnBgIncreasePressed = false ;
+                if (mouseOnRect(btnBgIncreaseRect)) {
+                    // TODO: 
+                }
+            }
+            
+            if (bBtnBgDecreasePressed) {
+                bBtnBgDecreasePressed = false ;
+                if (mouseOnRect(btnBgDecreaseRect)) {
+                    // TODO: 
+                }
+            }
+            
+            if (bBtnSFXIncreasePressed) {
+                bBtnSFXIncreasePressed = false ;
+                if (mouseOnRect(btnSFXIncreaseRect)) {
+                    // TODO: 
+                }
+            }
+            
+            if (bBtnSFXDecreasePressed) {
+                bBtnSFXDecreasePressed = false ;
+                if (mouseOnRect(btnSFXDecreaseRect)) {
+                    // TODO: 
+                }
+            }
+            
+            if (bBtnBackPressed) {
+                bBtnBackPressed = false ;
+                if (mouseOnRect(btnBackRect)) {
+                    // TODO: 
+                }
+            }
+            
+            break ;
+        }
+        
+        default: {
+            break ;
+        }
+    }
     
+    // TODO: Change button textures (base, hover, pressed)
 }
 
 void SettingsUI::render() {

@@ -13,9 +13,21 @@ namespace RW {
         // Booleans
         bool bFontOpened = false ;
         
+        bool bBtnBgIncreaseHovered = false ;
+        bool bBtnBgDecreaseHovered = false ;
+        bool bBtnSFXIncreaseHovered = false ;
+        bool bBtnSFXDecreaseHovered = false ;
+        bool bBtnBackHovered = false ;
+        
+        bool bBtnBgIncreasePressed = false ;
+        bool bBtnBgDecreasePressed = false ;
+        bool bBtnSFXIncreasePressed = false ;
+        bool bBtnSFXDecreasePressed = false ;
+        bool bBtnBackPressed = false ;
+        
         // SDL Variables
         SDL_Renderer *rnd = nullptr ;
-        SDL_Event *evn = nullptr ;
+        SDL_Event *evn ;
         SDL_MouseButtonEvent *eMouse = nullptr ;
         
         // Textures
@@ -113,6 +125,7 @@ namespace RW {
         bool initText() ;
         bool initButtons() ;
         void initSize() ;
+        bool mouseOnRect(const SDL_FRect &tar) const noexcept ;
     public:
         // Constructor
         SettingsUI(SDL_Renderer *rnd = nullptr) ;
