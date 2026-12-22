@@ -39,7 +39,7 @@ bool RunWick::initWindow() {
         surface = nullptr ;
     } else {
         logError("load icon") ;
-        // Won't return false (minor problem)
+        // Won't return false
     }
     
     
