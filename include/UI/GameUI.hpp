@@ -77,10 +77,10 @@ namespace RW {
         std::string sTextExit = "Exit" ;
         
         // Colors
-        //SDL_Color btnBaseColor = {100, 100, 100, 225} ;
-        SDL_Color btnHoverColor = {185, 185, 185, 225} ;
-        SDL_Color btnPressColor = {140, 140, 140, 225} ; ;
-        SDL_Color textColor = {255, 255, 200, 255} ;
+        //SDL_Color btnBaseColor = {100, 100, 100, 255} ;
+        SDL_Color btnHoverColor = {200, 200, 200, 255} ;
+        SDL_Color btnPressColor = {160, 160, 160, 255} ;
+        SDL_Color textColor = {20, 40, 65, 255} ;
         
         // Button Size
         int btnWidth = 150, btnHeight = 80 ;
