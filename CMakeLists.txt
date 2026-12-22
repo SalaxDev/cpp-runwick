@@ -138,6 +138,10 @@ add_executable(runwick
 
 if(WIN32)
     target_sources(runwick PRIVATE "resources/runwick.rc")
+    if (CMAKE_BUILD_TYPE STREQUAL "Release")
+        message("Release Build")
+        target_link_options(runwick PRIVATE -mwindows)
+    endif()
 endif()
 
 # Including Directories
