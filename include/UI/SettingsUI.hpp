@@ -25,7 +25,7 @@ namespace RW {
         SDL_Texture *btnBgIncreaseTexture = nullptr ;
         SDL_Texture *btnBgDecreaseTexture = nullptr ;
         
-        SDL_Texture *btnSFXIIncreaseTexture = nullptr ;
+        SDL_Texture *btnSFXIncreaseTexture = nullptr ;
         SDL_Texture *btnSFXDecreaseTexture = nullptr ;
         
         SDL_Texture *btnBackTexture = nullptr ;
