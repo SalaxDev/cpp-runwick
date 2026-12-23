@@ -12,6 +12,7 @@ namespace RW {
     private:
         // Booleans
         bool bFontOpened = false ;
+        bool bExitRequest = false ;
         
         bool bBtnBgIncreaseHovered = false ;
         bool bBtnBgDecreaseHovered = false ;
@@ -120,6 +121,12 @@ namespace RW {
         MIX_Track *bgTrack = nullptr ;
         MIX_Track *sfxTrack = nullptr ;
         
+        
+        
+        // Button Actions
+        void buttonIncreaseAction(MIX_Track *track, float *volume) ;
+        void buttonDecreaseAction(MIX_Track *track, float *volume) ;
+        
         // Private Functions
         bool initVars() ;
         bool initText() ;
@@ -136,6 +143,7 @@ namespace RW {
         SettingsUI &setRenderer(SDL_Renderer *rnd) noexcept ;
         SettingsUI &setEventHandler(SDL_Event *evn) noexcept ;
         SettingsUI &setWindowSize(const int winW, const int winH) noexcept ;
+        SettingsUI &exitReset() noexcept ;
         
         // UI Background
         SettingsUI &setUIBackgroundPath(std::string location) noexcept ;
@@ -159,8 +167,8 @@ namespace RW {
         SettingsUI &setBgText(std::string text) noexcept ;
         SettingsUI &setSFXText(std::string text) noexcept ;
         
-        SettingsUI &setBgVolumeText(const int volume) noexcept ;
-        SettingsUI &setSFXVolumeText(const int volume) noexcept ;
+        SettingsUI &setBgVolumeText(const float volume) noexcept ;
+        SettingsUI &setSFXVolumeText(const float volume) noexcept ;
         
         // Audio Setter
         SettingsUI &setBackgroundAudio(float *volume) noexcept ;
@@ -169,6 +177,7 @@ namespace RW {
         SettingsUI &setSFXTrack(MIX_Track *track) noexcept ;
         
         // Getters
+        bool exitRequest() const noexcept ;
         
         // Functions
         bool init() ;

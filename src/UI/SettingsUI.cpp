@@ -1,25 +1,52 @@
 #include "SettingsUI.hpp"
 
 #include <SDL3_image/SDL_image.h>
+#include <cmath>
 #include <format>
 
 using namespace RW ;
 
+// Button Actions
+void SettingsUI::buttonIncreaseAction(MIX_Track *track, float *volume) {
+    if (!track) {
+        SDL_Log("Provided track is null. Cannot change volume [%s]\n", __FUNCTION__) ;
+        return ;
+    }
+    
+    *volume = (*volume + 0.1f <= 1.0f) ? *volume += 0.1f : 1.f ;
+    
+    if (MIX_GetTrackGain(track) != *volume)
+        MIX_SetTrackGain(track, *volume) ;
+}
+
+void SettingsUI::buttonDecreaseAction(MIX_Track *track, float *volume) {
+    if (!track) {
+        SDL_Log("Provided track is null. Cannot change volume [%s]\n", __FUNCTION__) ;
+        return ;
+    }
+    
+    *volume = (*volume - 0.1f >= 0.0f) ? *volume -= 0.1f : 0.f ;
+    
+    if (MIX_GetTrackGain(track) != *volume)
+        MIX_SetTrackGain(track, *volume) ;
+}
+
+
 // Private Functions
-bool SettingsUI::initVars()  {
-    if (!rnd) {
-        SDL_Log("Renderer is null [%s]\n", __FUNCTION__) ;
-        return false ;
-    }
-    
-    if (!evn) {
-        SDL_Log("Event handler is null [%s]\n", __FUNCTION__) ;
-        return false ;
-    }
-    
-    eMouse = &evn->button ;
-    
-    return true ;
+bool SettingsUI::initVars() {
+  if (!rnd) {
+    SDL_Log("Renderer is null [%s]\n", __FUNCTION__);
+    return false;
+  }
+
+  if (!evn) {
+    SDL_Log("Event handler is null [%s]\n", __FUNCTION__);
+    return false;
+  }
+
+  eMouse = &evn->button;
+
+  return true;
 }
 
 bool SettingsUI::initText() {
@@ -127,43 +154,14 @@ bool SettingsUI::initText() {
     }
     
     
-    // Text BgVolume Texture
-    surf = TTF_RenderText_Blended(font, txtBgVolumeString.c_str(), txtBgVolumeString.length(), txtColor) ;
-    if (!surf) {
-        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
-        return false ;
-    }
-    
-    // Set Size
-    txtBgVolumeRect.w = surf->w ;
-    txtBgVolumeRect.h = surf->h ;
-    
-    txtBgVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    setBgVolumeText(*fBgVolume) ;
     if (!txtBgVolumeTexture) {
-        SDL_Log("Failed to load BgVolume texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
     
-    // Cleanup
-    if (surf) {
-        SDL_DestroySurface(surf) ;
-        surf = nullptr ;
-    }
+    setSFXVolumeText(*fSFXVolume) ;
     
-    // Text SFXVolume Texture
-    surf = TTF_RenderText_Blended(font, txtSFXVolumeString.c_str(), txtSFXVolumeString.length(), txtColor) ;
-    if (!surf) {
-        SDL_Log("Failed to create text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
-        return false ;
-    }
-    
-    // Set Size
-    txtSFXVolumeRect.w = surf->w ;
-    txtSFXVolumeRect.h = surf->h ;
-    
-    txtSFXVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
     if (!txtSFXVolumeTexture) {
-        SDL_Log("Failed to load SFXVolume texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return false ;
     }
     
@@ -195,7 +193,6 @@ bool SettingsUI::initText() {
         SDL_DestroySurface(surf) ;
         surf = nullptr ;
     }
-    
     return true ;
 }
 
@@ -290,6 +287,15 @@ void SettingsUI::initSize() {
     txtBackRect.x = btnBackRect.x + (btnBackRect.w - txtBackRect.w) / 2.f ;
     txtBackRect.y = btnBackRect.y + (btnBackRect.h - txtBackRect.h) / 2.f ;
     
+    // Text Volume Alignment
+    
+    // Background
+    txtBgVolumeRect.x = btnBgIncreaseRect.x + btnBgIncreaseRect.w + 50 ;
+    txtBgVolumeRect.y = txtBgIncreaseRect.y ;
+    
+    // SFX
+    txtSFXVolumeRect.x = btnSFXIncreaseRect.x + btnSFXIncreaseRect.w + 50 ;
+    txtSFXVolumeRect.y = txtSFXIncreaseRect.y ;
     return ;
 }
 
@@ -389,6 +395,11 @@ SettingsUI &SettingsUI::setWindowSize(const int winW, const int winH) noexcept {
         nWinH = winH ;
     }
     
+    return *this ;
+}
+
+SettingsUI &SettingsUI::exitReset() noexcept {
+    bExitRequest = false ;
     return *this ;
 }
 
@@ -542,29 +553,72 @@ SettingsUI &SettingsUI::setSFXText(std::string text) noexcept {
 }
 
 
-SettingsUI &SettingsUI::setBgVolumeText(const int volume) noexcept {
-    if (volume < 0)  {
-        SDL_Log("Volume can't ve negative [%s]\n", __FUNCTION__) ;
-        return *this ;
-    } else if (volume > 100) {
-        SDL_Log("Volume can't be higher than %%100 [%s]\n", __FUNCTION__) ;
+SettingsUI &SettingsUI::setBgVolumeText(const float volume) noexcept {
+    txtBgVolumeString = std::format("%{}", static_cast<int>(std::round(volume * 100))) ;
+    
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    surf = TTF_RenderText_Blended(font, txtBgVolumeString.c_str(), txtBgVolumeString.length(), txtColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return *this ;
     }
     
-    txtBgVolumeString = std::format("%{}", volume) ;
+    txtBgVolumeRect.w = surf->w ;
+    txtBgVolumeRect.h = surf->h ;
+    
+    if (txtBgVolumeTexture) {
+        SDL_DestroyTexture(txtBgVolumeTexture) ;
+        txtBgVolumeTexture = nullptr ;
+    }
+    
+    txtBgVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtBgVolumeTexture) {
+        SDL_Log("Failed to create texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return *this ;
+    }
+    
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
     return *this ;
 }
 
-SettingsUI &SettingsUI::setSFXVolumeText(const int volume) noexcept {
-    if (volume < 0)  {
-        SDL_Log("Volume can't ve negative [%s]\n", __FUNCTION__) ;
-        return *this ;
-    } else if (volume > 100) {
-        SDL_Log("Volume can't be higher than %%100 [%s]\n", __FUNCTION__) ;
+SettingsUI &SettingsUI::setSFXVolumeText(const float volume) noexcept {
+    txtSFXVolumeString = std::format("%{}", static_cast<int>(std::round(volume * 100))) ;
+    
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    surf = TTF_RenderText_Blended(font, txtSFXVolumeString.c_str(), txtSFXVolumeString.length(), txtColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
         return *this ;
     }
     
-    txtSFXVolumeString = std::format("%{}", volume) ;
+    txtSFXVolumeRect.w = surf->w ;
+    txtSFXVolumeRect.h = surf->h ;
+    
+    if (txtSFXVolumeTexture) {
+        SDL_DestroyTexture(txtSFXVolumeTexture) ;
+        txtSFXVolumeTexture = nullptr ;
+    }
+    
+    txtSFXVolumeTexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!txtSFXVolumeTexture) {
+        SDL_Log("Failed to create texture from surface [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return *this ;
+    }
+    
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
+    return *this ;
+    
+    
     return *this ;
 }
 
@@ -613,6 +667,9 @@ SettingsUI &SettingsUI::setSFXTrack(MIX_Track *track) noexcept {
 }
 
 // Getters
+bool SettingsUI::exitRequest() const noexcept {
+    return bExitRequest ;
+}
 
 // Functions
 bool SettingsUI::init() {
@@ -705,35 +762,39 @@ void SettingsUI::update() {
             if (bBtnBgIncreasePressed) {
                 bBtnBgIncreasePressed = false ;
                 if (mouseOnRect(btnBgIncreaseRect)) {
-                    // TODO: 
+                    buttonIncreaseAction(bgTrack, fBgVolume) ;
+                    setBgVolumeText(*fBgVolume) ;
                 }
             }
             
             if (bBtnBgDecreasePressed) {
                 bBtnBgDecreasePressed = false ;
                 if (mouseOnRect(btnBgDecreaseRect)) {
-                    // TODO: 
+                    buttonDecreaseAction(bgTrack, fBgVolume) ;
+                    setBgVolumeText(*fBgVolume) ;
                 }
             }
             
             if (bBtnSFXIncreasePressed) {
                 bBtnSFXIncreasePressed = false ;
                 if (mouseOnRect(btnSFXIncreaseRect)) {
-                    // TODO: 
+                    buttonIncreaseAction(sfxTrack, fSFXVolume) ;
+                    setSFXVolumeText(*fSFXVolume) ;
                 }
             }
             
             if (bBtnSFXDecreasePressed) {
                 bBtnSFXDecreasePressed = false ;
                 if (mouseOnRect(btnSFXDecreaseRect)) {
-                    // TODO: 
+                    buttonDecreaseAction(sfxTrack, fSFXVolume) ;
+                    setSFXVolumeText(*fSFXVolume) ;
                 }
             }
             
             if (bBtnBackPressed) {
                 bBtnBackPressed = false ;
                 if (mouseOnRect(btnBackRect)) {
-                    // TODO: 
+                    bExitRequest = true ;
                 }
             }
             
@@ -745,7 +806,47 @@ void SettingsUI::update() {
         }
     }
     
-    // TODO: Change button textures (base, hover, pressed)
+    
+    if (bBtnBgIncreasePressed) {
+        btnBgIncreaseTexture = btnPressedTexture ;
+    } else if (bBtnBgIncreaseHovered) {
+        btnBgIncreaseTexture = btnHoverTexture ;
+    } else {
+        btnBgIncreaseTexture = btnBaseTexture ;
+    }
+    
+    if (bBtnBgDecreasePressed) {
+        btnBgDecreaseTexture = btnPressedTexture ;
+    } else if (bBtnBgDecreaseHovered) {
+        btnBgDecreaseTexture = btnHoverTexture ;
+    } else {
+        btnBgDecreaseTexture = btnBaseTexture ;
+    }
+    
+    if (bBtnSFXIncreasePressed) {
+        btnSFXIncreaseTexture = btnPressedTexture ;
+    } else if (bBtnSFXIncreaseHovered) {
+        btnSFXIncreaseTexture = btnHoverTexture ;
+    } else {
+        btnSFXIncreaseTexture = btnBaseTexture ;
+    }
+    
+    if (bBtnSFXDecreasePressed) {
+        btnSFXDecreaseTexture = btnPressedTexture ;
+    } else if (bBtnSFXDecreaseHovered) {
+        btnSFXDecreaseTexture = btnHoverTexture ;
+    } else {
+        btnSFXDecreaseTexture = btnBaseTexture ;
+    }
+    
+    
+    if (bBtnBackPressed) {
+        btnBackTexture = btnPressedTexture ;
+    } else if (bBtnBackHovered) {
+        btnBackTexture = btnHoverTexture ;
+    } else {
+        btnBackTexture = btnBaseTexture ;
+    }
 }
 
 void SettingsUI::render() {
@@ -756,7 +857,6 @@ void SettingsUI::render() {
     // Audio Text
     SDL_RenderTexture(rnd, txtBgTexture, nullptr, &txtBgRect) ;
     SDL_RenderTexture(rnd, txtSFXTexture, nullptr, &txtSFXRect) ;
-    // TODO: Add Other textures to render
     
     // Buttons
     
@@ -780,6 +880,10 @@ void SettingsUI::render() {
     // SFX Text
     SDL_RenderTexture(rnd, txtIncreaseTexture, nullptr, &txtSFXIncreaseRect) ;
     SDL_RenderTexture(rnd, txtDecreaseTexture, nullptr, &txtSFXDecreaseRect) ;
+    
+    // Text Volume Percentage
+    SDL_RenderTexture(rnd, txtBgVolumeTexture, nullptr, &txtBgVolumeRect) ;
+    SDL_RenderTexture(rnd, txtSFXVolumeTexture, nullptr, &txtSFXVolumeRect) ;
     
     // Back Text
     SDL_RenderTexture(rnd, txtBackTexture, nullptr, &txtBackRect) ;

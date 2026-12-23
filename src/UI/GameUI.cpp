@@ -176,8 +176,6 @@ bool UI::initSettingsUI() {
         .setDecreaseText("-")
         .setRenderer(rnd)
         .setEventHandler(evn)
-        .setBgVolumeText(*fBgVolume)
-        .setSFXVolumeText(*fSFXVolume)
         .setButtonBaseTexture(btnBaseTexture)
         .setButtonHoverTexture(btnHoverTexture)
         .setButtonPressedTexture(btnPressedTexture)
@@ -200,7 +198,7 @@ bool UI::mouseOnRect(SDL_FRect &target) noexcept {
         eMouse->x <= target.x + target.w && // Right Side
         eMouse->y >= target.y && // Upper Side
         eMouse->y <= target.y + target.h // Lower Side
-    ) {
+    ) { 
         return true ;
     }
     
@@ -710,6 +708,12 @@ void UI::update() {
         
         case MenuUI::SETTINGS: {
             sUI.update() ;
+            if (sUI.exitRequest()) [[unlikely]] {
+                sUI.exitReset() ;
+                
+                eMenu = MenuUI::MAIN ;
+            }
+            
             break ;
         }
         

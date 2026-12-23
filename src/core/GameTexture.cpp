@@ -1,6 +1,7 @@
 #include "GameTexture.hpp"
 #include <SDL3_image/SDL_image.h>
 #include <utility>
+#include <cmath>
 
 using namespace RW ;
 
@@ -377,8 +378,8 @@ void Player::playJumpSound() {
             MIX_SetTrackAudio(track, audio_jump) ;
         }
         
-        if (MIX_GetTrackGain(track) != audio_volume) [[unlikely]] {
-            MIX_SetTrackGain(track, audio_volume) ;
+        if (MIX_GetTrackGain(track) != audio_volume - 0.05f) [[unlikely]] {
+            MIX_SetTrackGain(track, audio_volume - 0.05f) ;
         }
         
         MIX_PlayTrack(track, 0) ;
@@ -396,9 +397,10 @@ void Player::playWalkSound(const float dt) {
                 MIX_SetTrackAudio(track, audio_walk) ;
             }
             
-            if (MIX_GetTrackGain(track) != audio_volume + 0.1f) [[unlikely]] {
-                MIX_SetTrackGain(track, audio_volume + 0.1f) ;
+            if (MIX_GetTrackGain(track) != audio_volume) [[unlikely]] {
+                MIX_SetTrackGain(track, audio_volume) ;
             }
+            
             
             MIX_PlayTrack(track, 0) ;
         }
