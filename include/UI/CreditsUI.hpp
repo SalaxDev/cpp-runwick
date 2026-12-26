@@ -49,13 +49,14 @@ namespace RW {
     private:
         // Booleans
         bool bExitRequest = false ;
+        bool bInitFailed = false ;
         
         // SDL3 Variables
         SDL_Renderer *rnd = nullptr ;
         SDL_Event *evn = nullptr ;
         SDL_MouseButtonEvent *eMouse = nullptr ;
         
-        // Textures
+        // Texts
         TextHandler projectCredits ;
         TextHandler sfxCredits ;
         TextHandler musicCredits ;
@@ -67,13 +68,22 @@ namespace RW {
         TextHandler logoCredits ;
         TextHandler UICredits ;
         
+        // Buttons
+        ButtonHandler backButton ;
+        
         // Font
         TTF_Font *font = nullptr ;
-        int nFontSize ;
+        
+        // Sizes
+        int nFontSize = 20 ;
+        int nGapSize = 30 ;
+        WindowSize wndSize ;
         
         // Private Functions
         bool initVars() ;
         bool initText() ;
+        bool initButton() ;
+        void initSize() ;
     public:
         // Constructor
         CreditsUI() ;
@@ -85,7 +95,7 @@ namespace RW {
         CreditsUI &setRenderer(SDL_Renderer *rnd) noexcept ;
         CreditsUI &setEventHandler(SDL_Event *evn) noexcept ;
         CreditsUI &exitReset() noexcept ;
-        CreditsUI &setWindowSize(const int w, const int h) noexcept ;
+        CreditsUI &setWindowSize(WindowSize wndSize) noexcept ;
         
         // font
         CreditsUI &setFont(TTF_Font *font) noexcept ;
@@ -102,6 +112,9 @@ namespace RW {
         CreditsUI &setfontKaushanCreditsText(std::string text) ;
         CreditsUI &setlogoCreditsText(std::string text) ;
         CreditsUI &setUICreditsText(std::string text) ;
+        
+        // Button
+        CreditsUI &setButtonTexture(SDL_Texture *texture) noexcept ;
         
         
         // Getters

@@ -108,10 +108,39 @@ TextHandler &TextHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Rende
 }
 
 // Button Handler struct
-ButtonHandler::ButtonHandler() {}
+struct ButtonHandler::impl {
+    SDL_FRect rect ;
+    TextHandler 
+};
+
+// Constructor
+ButtonHandler::ButtonHandler() : pImpl(new (std::nothrow) impl) {}
+// Destructor
+ButtonHandler::~ButtonHandler() {
+    
+}
+
+
 // Private Functions
 
 bool CUI::initVars() {
+    if (!rnd) {
+        SDL_Log("Renderer is null [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!evn) {
+        SDL_Log("Event handler is null [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    if (!font) {
+        SDL_Log("Font is null [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
+    eMouse = &evn->button ;
+    
     return true ;
 }
 
@@ -152,12 +181,12 @@ CUI &CUI::setEventHandler(SDL_Event *evn) noexcept {
 }
 
 CUI &CUI::exitReset() noexcept {
-    
+    bExitRequest = false ;
     return *this ;
 }
 
-CUI &CUI::setWindowSize(const int w, const int h) noexcept {
-    
+CUI &CUI::setWindowSize(WindowSize size) noexcept {
+    wndSize = size ;
     return *this ;
 }
 
@@ -165,12 +194,23 @@ CUI &CUI::setWindowSize(const int w, const int h) noexcept {
 // font
 
 CUI &CUI::setFont(TTF_Font *font) noexcept {
+    if (!font) {
+        SDL_Log("Provided font is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    this->font = font ;
     return *this ;
 }
 
 CUI &CUI::setFontSize(const int size) noexcept {
+    if (size <= 0) {
+        SDL_Log("Font size can't be lower than 1 [%s]\n", __FUNCTION__) ;
+        nFontSize = 20 ;
+        return *this ;
+    }
     
+    nFontSize = size ;
     return *this ;
 }
 
@@ -178,52 +218,102 @@ CUI &CUI::setFontSize(const int size) noexcept {
 // Text
 
 CUI &CUI::setprojectCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    projectCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setsfxCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    sfxCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setmusicCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    musicCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setbackgroundCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    backgroundCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setcharacterKnightCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    characterKnightCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setcharacterEnemyCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    characterEnemyCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setfontArimoCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    fontArimoCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setfontKaushanCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    fontKaushanCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setlogoCreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    logoCredits.pImpl->text = text ;
     return *this ;
 }
 
 CUI &CUI::setUICreditsText(std::string text) {
+    if (text.empty()) {
+        SDL_Log("Provided text is empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
     
+    UICredits.pImpl->text = text ;
     return *this ;
 }
 
@@ -231,23 +321,94 @@ CUI &CUI::setUICreditsText(std::string text) {
 // Getters
 
 bool CUI::exitRequested() const noexcept {
-    
+    return bExitRequest ;
 }
 
 // Functions
 
 bool CUI::init() {
     if (!initVars()) {
+        bInitFailed = true ;
         return false ;
     }
+    
+    if (!initText()) {
+        return false ;
+    }
+    
+    initSize() ;
     
     return true ;
 }
 
 void CUI::update() {
+    if (bInitFailed) [[unlikely]] {
+        return ;
+    }
     
+    // TODO: Add Button Event
+    switch(evn->type) {
+        
+        case SDL_EVENT_MOUSE_MOTION: {
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            break ;
+        }
+        
+        case SDL_EVENT_MOUSE_BUTTON_UP: {
+            break ;
+        }
+        
+        default: {
+            break ;
+        }
+    }
 }
 
 void CUI::render() {
+    if (bInitFailed) [[unlikely]] {
+        return ;
+    }
     
+    if (!projectCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, projectCredits.pImpl->texture, nullptr, &projectCredits.pImpl->rect) ;
+    }
+    
+    if (!sfxCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, sfxCredits.pImpl->texture, nullptr, &sfxCredits.pImpl->rect) ;
+    }
+    
+    if (!musicCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, musicCredits.pImpl->texture, nullptr, &musicCredits.pImpl->rect) ;
+    }
+    
+    if (!backgroundCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, backgroundCredits.pImpl->texture, nullptr, &backgroundCredits.pImpl->rect) ;
+    }
+    
+    if (!characterKnightCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, characterKnightCredits.pImpl->texture, nullptr, &characterKnightCredits.pImpl->rect) ;
+    }
+    
+    if (!characterEnemyCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, characterEnemyCredits.pImpl->texture, nullptr, &characterEnemyCredits.pImpl->rect) ;
+    }
+    
+    if (!fontArimoCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, fontArimoCredits.pImpl->texture, nullptr, &fontArimoCredits.pImpl->rect) ;
+    }
+    
+    if (!fontKaushanCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, fontKaushanCredits.pImpl->texture, nullptr, &fontKaushanCredits.pImpl->rect) ;
+    }
+    
+    if (!logoCredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, logoCredits.pImpl->texture, nullptr, &logoCredits.pImpl->rect) ;
+    }
+    
+    if (!UICredits.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, UICredits.pImpl->texture, nullptr, &UICredits.pImpl->rect) ;
+    }
 }
