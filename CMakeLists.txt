@@ -128,6 +128,7 @@ set(source_file
     "${FILE_CSD}/src/core/GameTexture.cpp"
     "${FILE_CSD}/src/UI/GameUI.cpp"
     "${FILE_CSD}/src/UI/SettingsUI.cpp"
+    "${FILE_CSD}/src/UI/CreditsUI.cpp"
 )
 
 message(STATUS "Found *.cpp sources:\n${source_file}")
