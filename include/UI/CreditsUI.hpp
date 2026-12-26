@@ -1,5 +1,118 @@
 #ifndef CREDITSUI_HPP
 #define CREDITSUI_HPP
 
+#include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
+#include <string>
+
+namespace RW {
+    struct WindowSize {
+        int x, y, w, h ;
+        WindowSize(int x = 0, int y =0 , int width = 1000, int height = 600) : x(x), y(y), w(width), h(height) {}
+    };
+    
+    // Text Handler struct for managing text variables(path, text, texture)
+    struct TextHandler {
+        // Implementation Idiom
+        struct impl ;
+        impl *pImpl = nullptr ;
+        
+        WindowSize wSize ;
+        bool bInitFailed = false ;
+        
+        // Constructor
+        TextHandler() ;
+        
+        // Destructor
+        ~TextHandler() ;
+        
+        // Functions
+        TextHandler &centerX() noexcept ;
+        TextHandler &loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept ;
+    };
+    
+    // Button Handler struct for managing variables related to it
+    struct ButtonHandler {
+        // Implementation Idiom
+        struct impl ;
+        impl *pImpl = nullptr ;
+        
+        WindowSize wSize ;
+        
+        // Constructor
+        ButtonHandler() ;
+        // Destructor
+        ~ButtonHandler() ;
+    };
+    
+    class CreditsUI {
+    private:
+        // Booleans
+        bool bExitRequest = false ;
+        
+        // SDL3 Variables
+        SDL_Renderer *rnd = nullptr ;
+        SDL_Event *evn = nullptr ;
+        SDL_MouseButtonEvent *eMouse = nullptr ;
+        
+        // Textures
+        TextHandler projectCredits ;
+        TextHandler sfxCredits ;
+        TextHandler musicCredits ;
+        TextHandler backgroundCredits ;
+        TextHandler characterKnightCredits ;
+        TextHandler characterEnemyCredits ;
+        TextHandler fontArimoCredits ;
+        TextHandler fontKaushanCredits ;
+        TextHandler logoCredits ;
+        TextHandler UICredits ;
+        
+        // Font
+        TTF_Font *font = nullptr ;
+        int nFontSize ;
+        
+        // Private Functions
+        bool initVars() ;
+        bool initText() ;
+    public:
+        // Constructor
+        CreditsUI() ;
+        
+        // Destructor
+        ~CreditsUI() ;
+        
+        // Setters
+        CreditsUI &setRenderer(SDL_Renderer *rnd) noexcept ;
+        CreditsUI &setEventHandler(SDL_Event *evn) noexcept ;
+        CreditsUI &exitReset() noexcept ;
+        CreditsUI &setWindowSize(const int w, const int h) noexcept ;
+        
+        // font
+        CreditsUI &setFont(TTF_Font *font) noexcept ;
+        CreditsUI &setFontSize(const int size) noexcept ;
+        
+        // Text
+        CreditsUI &setprojectCreditsText(std::string text) ;
+        CreditsUI &setsfxCreditsText(std::string text) ;
+        CreditsUI &setmusicCreditsText(std::string text) ;
+        CreditsUI &setbackgroundCreditsText(std::string text) ;
+        CreditsUI &setcharacterKnightCreditsText(std::string text) ;
+        CreditsUI &setcharacterEnemyCreditsText(std::string text) ;
+        CreditsUI &setfontArimoCreditsText(std::string text) ;
+        CreditsUI &setfontKaushanCreditsText(std::string text) ;
+        CreditsUI &setlogoCreditsText(std::string text) ;
+        CreditsUI &setUICreditsText(std::string text) ;
+        
+        
+        // Getters
+        bool exitRequested() const noexcept ;
+        
+        
+        // Functions
+        bool init() ;
+        void update() ;
+        void render() ;
+    };
+}
 
 #endif // CREDITSUI_HPP
