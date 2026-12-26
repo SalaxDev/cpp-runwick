@@ -559,10 +559,12 @@ bool UI::init() {
     }
     
     if (!loadTexts()) {
+        bLoadFailed = true ;
         return false ;
     }
     
     if (!loadButtons()) {
+        bLoadFailed = true ;
         return false ;
     }
     
@@ -570,6 +572,7 @@ bool UI::init() {
     eMouse = &evn->button ;
     
     if (!initSettingsUI()) {
+        bLoadFailed = true ;
         return false ;
     }
     
@@ -577,7 +580,7 @@ bool UI::init() {
 }
 
 void UI::update() {
-    if (!bVisible) {
+    if (!bVisible || bLoadFailed) {
         return ;
     }
     
@@ -730,7 +733,7 @@ void UI::update() {
 }
 
 void UI::render() {
-    if (!bVisible) {
+    if (!bVisible || bLoadFailed) {
         return ;
     }
     
