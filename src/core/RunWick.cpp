@@ -59,7 +59,11 @@ bool RunWick::initPlayer() {
         return false ;
     }
     
-    player = new RW::Player ;
+    player = new (std::nothrow) RW::Player ;
+    if (!player) {
+        SDL_Log("Failed to reserve memory for player! [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
     player->setRenderer(rnd) ;
     
     
@@ -97,11 +101,16 @@ bool RunWick::initEnemy() {
         return false ;
     }
     
-    enemy = new RW::Enemy ;
+    enemy = new (std::nothrow) RW::Enemy ;
+    if (!enemy) {
+        SDL_Log("Failed to reserve memory for enemy! [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
     enemy->setRenderer(rnd) ;
     
-    enemy->setEnemyGroundTexLocation("./data/enemy/goblin/Run.png")
-        .setEnemySkyTexLocation("./data/enemy/flying_eye/fly.png") ;
+    enemy->setEnemyGroundTexLocation("./data/character/enemy/goblin/Run.png")
+        .setEnemySkyTexLocation("./data/character/enemy/flying_eye/fly.png") ;
     
     std::random_device rd ;
     std::uniform_real_distribution<float> spawn(0.86f, 2.75f) ;
@@ -127,7 +136,12 @@ bool RunWick::initBackground() {
         return false ;
     }
     
-    bg = new RW::Background ;
+    bg = new (std::nothrow) RW::Background ;
+    if (!bg) {
+        SDL_Log("Failed to reserve memory for background! [%s]\n", __FUNCTION__) ;
+        return false ;
+    }
+    
     bg->setRenderer(rnd) ;
     
     bg->setGroundTexLocation("./data/background/ground.png")
@@ -225,7 +239,11 @@ bool RunWick::initAudio() {
 
 // User Interface Initialization
 bool RunWick::initUI() {
-    ui = new RW::UI ;
+    ui = new (std::nothrow) RW::UI ;
+    if (!ui) {
+        SDL_Log("Failed to reserve memory for UI! [%s]\n", __FUNCTION__)  ;
+        return false ;
+    }
     
     int winW, winH ;
     SDL_GetWindowSize(wnd, &winW, &winH) ;
