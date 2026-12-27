@@ -53,12 +53,27 @@ TextHandler &TextHandler::centerX() noexcept {
     return *this ;
 }
 
+TextHandler &TextHandler::centerY() noexcept {
+    if (bInitFailed) [[unlikely]] {
+        return *this ;
+    }
+    
+    if (!pImpl->texture) {
+        SDL_Log("Call loadText(...) before center alignment") ;
+        return *this ;
+    }
+    
+    pImpl->rect.y = wSize.y + (wSize.h - pImpl->rect.h) / 2.f ;
+    
+    return *this ;
+}
+
 TextHandler &TextHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept {
     if (bInitFailed) [[unlikely]] {
         return *this ;
     }
     
-    if (rnd) {
+    if (!rnd) {
         SDL_Log("Provided renderer is null [%s]\n", __FUNCTION__) ;
         bInitFailed = true ;
         return *this ;
@@ -110,16 +125,71 @@ TextHandler &TextHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Rende
 // Button Handler struct
 struct ButtonHandler::impl {
     SDL_FRect rect ;
-    TextHandler 
+    SDL_Texture *texture = nullptr ;
+    TextHandler buttonText ;
+    
+    bool hovered = false ;
+    bool pressed = false ;
+    
+    // Constructor
+    impl() {}
+    // Destructor
+    ~impl() {}
 };
 
 // Constructor
-ButtonHandler::ButtonHandler() : pImpl(new (std::nothrow) impl) {}
-// Destructor
-ButtonHandler::~ButtonHandler() {
-    
+ButtonHandler::ButtonHandler() : pImpl(new (std::nothrow) impl) {
+    if (!pImpl) {
+        SDL_Log("Failed to create implementation in ButtonHandler [%s]\n", __FUNCTION__) ;
+        bInitFailed = true ;
+        return ;
+    }
 }
 
+// Destructor
+ButtonHandler::~ButtonHandler() {}
+
+// Setters
+
+ButtonHandler &ButtonHandler::centerX() noexcept {
+    pImpl->rect.x = wSize.x + (wSize.w - pImpl->rect.w) / 2.f ;
+    return *this ;
+}
+
+ButtonHandler &ButtonHandler::setY(const float y) noexcept {
+    pImpl->rect.y = y ;
+    return *this ;
+}
+
+ButtonHandler &ButtonHandler::setButtonSize(const float width, const float height) noexcept {
+    pImpl->rect.w = width ;
+    pImpl->rect.h = height ;
+    return *this ;
+}
+
+ButtonHandler &ButtonHandler::setTexture(SDL_Texture *texture) noexcept {
+    pImpl->texture = texture ;
+    return *this ;
+}
+
+ButtonHandler &ButtonHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept {
+    if (!font || rnd) {
+        SDL_Log("Can't proceed, provided renderer or font is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    if (surf) {
+        SDL_DestroySurface(surf) ;
+        surf = nullptr ;
+    }
+    
+    pImpl->buttonText.loadText(font, surf, rnd) ;
+    pImpl->buttonText.wSize = wSize ;
+    
+    pImpl->buttonText.centerX() ;
+    pImpl->buttonText.centerY() ;
+    return *this ;
+}
 
 // Private Functions
 
@@ -145,9 +215,91 @@ bool CUI::initVars() {
 }
 
 bool CUI::initText() {
+    projectCredits.wSize = bgRect ;
+    projectCredits.loadText(font, surf, rnd) ;
+    
+    sfxCredits.wSize = bgRect ;
+    sfxCredits.loadText(font, surf, rnd) ;
+    
+    musicCredits.wSize = bgRect ;
+    musicCredits.loadText(font, surf, rnd) ;
+    
+    backgroundCredits.wSize = bgRect ;
+    backgroundCredits.loadText(font, surf, rnd) ;
+    
+    characterKnightCredits.wSize = bgRect ;
+    characterKnightCredits.loadText(font, surf, rnd) ;
+    
+    characterEnemyCredits.wSize = bgRect ;
+    characterEnemyCredits.loadText(font, surf, rnd) ;
+    
+    fontArimoCredits.wSize = bgRect ;
+    fontArimoCredits.loadText(font, surf, rnd) ;
+    
+    fontKaushanCredits.wSize = bgRect ;
+    fontKaushanCredits.loadText(font, surf, rnd) ;
+    
+    logoCredits.wSize = bgRect ;
+    logoCredits.loadText(font, surf, rnd) ;
+    
+    UICredits.wSize = bgRect ;
+    UICredits.loadText(font, surf, rnd) ;
+    
+    
     return true ;
 }
 
+bool CUI::initButton() {
+    
+    return true ;
+}
+
+void CUI::initSize() {
+    // Center Background Alignment
+    bgRect.x = wndSize.x + (wndSize.w - bgRect.w) / 2.f ;
+    bgRect.y = wndSize.y + (wndSize.h - bgRect.h) / 2.f ;
+    
+    
+    // project Credits
+    projectCredits.centerX() ;
+    projectCredits.pImpl->rect.y = bgRect.y + nGapSize ;
+    
+    // sfx Credits
+    sfxCredits.centerX() ;
+    sfxCredits.pImpl->rect.y = projectCredits.pImpl->rect.y + nGapSize ;
+    
+    // music Credits
+    musicCredits.centerX() ;
+    musicCredits.pImpl->rect.y = sfxCredits.pImpl->rect.y + nGapSize ;
+    
+    // background Credits
+    backgroundCredits.centerX() ;
+    backgroundCredits.pImpl->rect.y = musicCredits.pImpl->rect.y + nGapSize ;
+    
+    // character Knight Credits
+    characterKnightCredits.centerX() ;
+    characterKnightCredits.pImpl->rect.y = backgroundCredits.pImpl->rect.y + nGapSize ;
+    
+    // character Enemy Credits
+    characterEnemyCredits.centerX() ;
+    characterEnemyCredits.pImpl->rect.y = characterKnightCredits.pImpl->rect.y + nGapSize ;
+    
+    // font Arimo Credits
+    fontArimoCredits.centerX() ;
+    fontArimoCredits.pImpl->rect.y = characterEnemyCredits.pImpl->rect.y + nGapSize ;
+    
+    // font Kaushan Credits
+    fontKaushanCredits.centerX() ;
+    fontKaushanCredits.pImpl->rect.y = fontArimoCredits.pImpl->rect.y + nGapSize ;
+    
+    // logo Credits
+    logoCredits.centerX() ;
+    logoCredits.pImpl->rect.y = fontKaushanCredits.pImpl->rect.y + nGapSize ;
+    
+    // UI Credits
+    UICredits.centerX() ;
+    UICredits.pImpl->rect.y = logoCredits.pImpl->rect.y + nGapSize ;
+}
 
 // Constructor
 
@@ -317,11 +469,52 @@ CUI &CUI::setUICreditsText(std::string text) {
     return *this ;
 }
 
+CUI &CUI::setBaseTexture(SDL_Texture *texture) noexcept {
+    if (!texture) {
+        SDL_Log("Provided texture is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    btnBaseTexture = texture ;
+    return *this ;
+}
+
+CUI &CUI::setHoverTexture(SDL_Texture *texture) noexcept {
+    if (!texture) {
+        SDL_Log("Provided texture is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    btnHoverTexture = texture ;
+    return *this ;
+}
+
+CUI &CUI::setPressTexture(SDL_Texture *texture) noexcept {
+    if (!texture) {
+        SDL_Log("Provided texture is null [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    btnPressTexture = texture ;
+    return *this ;
+}
+
+CUI &CUI::setBgTexture(SDL_Texture *texture) noexcept {
+    bgTexture = texture ;
+    return *this ;
+}
 
 // Getters
+CUI &CUI::setBgSize(int width, int height) noexcept {
+    bgRect.w = width ;
+    bgRect.h = height ;
+    
+    return *this ;
+}
 
-bool CUI::exitRequested() const noexcept {
-    return bExitRequest ;
+
+bool CUI::exitRequest() const noexcept {
+    return bExitRequest;
 }
 
 // Functions
@@ -372,6 +565,10 @@ void CUI::render() {
         return ;
     }
     
+    if (bgTexture) [[likely]] {
+        SDL_RenderTexture(rnd, bgTexture, nullptr, &bgRect) ;        
+    }
+    
     if (!projectCredits.bInitFailed) [[likely]] {
         SDL_RenderTexture(rnd, projectCredits.pImpl->texture, nullptr, &projectCredits.pImpl->rect) ;
     }
@@ -410,5 +607,10 @@ void CUI::render() {
     
     if (!UICredits.bInitFailed) [[likely]] {
         SDL_RenderTexture(rnd, UICredits.pImpl->texture, nullptr, &UICredits.pImpl->rect) ;
+    }
+    
+    if (!backButton.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, backButton.pImpl->texture, nullptr, &backButton.pImpl->rect) ;
+        SDL_RenderTexture(rnd, backButton.pImpl->buttonText.pImpl->texture, nullptr, &backButton.pImpl->buttonText.pImpl->rect) ;
     }
 }
