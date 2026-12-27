@@ -65,7 +65,6 @@ namespace RW {
         SDL_Surface *surf = nullptr ;
         
         // Texture location
-        std::string sbgPath ;
         
         // Text Strings
         std::string txtIncreaseString = "+" ;
@@ -146,7 +145,7 @@ namespace RW {
         SettingsUI &exitReset() noexcept ;
         
         // UI Background
-        SettingsUI &setUIBackgroundPath(std::string location) noexcept ;
+        SettingsUI &setUIBackgroundTexture(SDL_Texture *texture) noexcept ;
         SettingsUI &setUIBackgroundSize(const int width, const int height) noexcept ;
         
         // Button
