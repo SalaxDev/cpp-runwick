@@ -8,6 +8,7 @@
 
 #include <string>
 
+#include "CreditsUI.hpp"
 #include "SettingsUI.hpp"
 
 namespace RW {
@@ -21,6 +22,8 @@ namespace RW {
         bool bLoadFailed = false ;
         bool bVisible = true ;
         bool bFontOpened = false ;
+        bool bLoadCreditsFailed = false ;
+        bool bLoadSettingsFailed = false ;
         
         bool bStartRequest = false ;
         bool bSettingsRequest = false ;
@@ -44,6 +47,7 @@ namespace RW {
         
         // UI
         RW::SettingsUI sUI ;
+        RW::CreditsUI cUI ;
         
         // Window Settings
         int wWidth, wHeight ;
@@ -68,6 +72,8 @@ namespace RW {
         SDL_Texture *btnHoverTexture = nullptr ;
         SDL_Texture *btnPressedTexture = nullptr ;
         
+        SDL_Texture *bgTexture = nullptr ;
+        
         SDL_Surface *surf = nullptr ;
         
         // Text Strings
@@ -89,6 +95,7 @@ namespace RW {
         SDL_FRect btnSettingsRect ; 
         SDL_FRect btnCreditsRect ; 
         SDL_FRect btnExitRect ; 
+        SDL_FRect bgMainUIRect ;
         
         // Text Size
         SDL_FRect textStartRect ;
@@ -97,9 +104,14 @@ namespace RW {
         SDL_FRect textExitRect ;
         
         // Locations
+        
+        // Button locations
         std::string btnBaseTextureLocation ;
         std::string btnHoverTextureLocation ;
         std::string btnPressedTextureLocation ;
+        
+        // Background location
+        std::string bgTextureLocation ;
         
         // Audio (No cleanup)
         float *fBgVolume = nullptr ;
@@ -113,9 +125,10 @@ namespace RW {
         
         // Private functions
         bool loadTexts() ;
-        bool loadButtons() ;
+        bool loadTextures() ;
         void initSize() ;
         bool initSettingsUI() ;
+        bool initCreditsUI() ;
         bool mouseOnRect(SDL_FRect &target) noexcept ;
     public:
         // Constructor
@@ -158,22 +171,27 @@ namespace RW {
         UI &setFontSize(int size) noexcept ;
         UI &openFont(std::string location) noexcept ;
         
-        // Button Texture Setters
+        // Button Texture Location Setters
         UI &setButtonBaseTextureLocation(std::string location) noexcept ;
         UI &setButtonHoverTextureLocation(std::string location) noexcept ;
         UI &setButtonPressedTextureLocation(std::string location) noexcept ;
+        
+        // Background Texture Location
+        UI &setBgTextureLocation(std::string location) noexcept ;
         
         // Button Size Setter
         UI &setButtonStartLocation(int x, int y) noexcept ;
         UI &setButtonSettingsLocation(int x, int y) noexcept ;
         UI &setButtonCreditsLocation(int x, int y) noexcept ;
         UI &setButtonExitLocation(int x, int y) noexcept ;
+        UI &setBgSize(int width, int height) noexcept ;
         
         // Audio Setter
         UI &setBackgroundAudio(float *volume) noexcept ;
         UI &setSFXAudio(float *volume) noexcept ;
         UI &SetBackgroundTrack(MIX_Track *track) noexcept ;
         UI &setSFXTrack(MIX_Track *track) noexcept ;
+        
         
         // Functions
         bool init() ;
