@@ -197,12 +197,6 @@ bool SettingsUI::initText() {
 }
 
 bool SettingsUI::initButtons() {
-    sbgTexture = IMG_LoadTexture(rnd, sbgPath.c_str()) ;
-    if (!sbgTexture) {
-        SDL_Log("Failed to load Settings UI Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
-        return false ;
-    }
-    
     if (!btnBaseTexture) {
         SDL_Log("Button Base Texture is not set. Call SettingsUI::setButtonBaseTexture() [%s]\n", __FUNCTION__) ;
         return false ;
@@ -315,11 +309,6 @@ bool SettingsUI::mouseOnRect(const SDL_FRect &tar) const noexcept {
 SettingsUI::SettingsUI(SDL_Renderer *rnd) : rnd(rnd) {}
 // Destructor
 SettingsUI::~SettingsUI() {
-    if (sbgTexture) {
-        SDL_DestroyTexture(sbgTexture) ;
-        sbgTexture = nullptr ;
-    }
-    
     if (txtIncreaseTexture) {
         SDL_DestroyTexture(txtIncreaseTexture) ;
         txtIncreaseTexture = nullptr ;
@@ -404,13 +393,13 @@ SettingsUI &SettingsUI::exitReset() noexcept {
 }
 
 // UI Background
-SettingsUI &SettingsUI::setUIBackgroundPath(std::string location) noexcept {
-    if (location.empty()) {
-        SDL_Log("Provided location is empty [%s]\n", __FUNCTION__) ;
+SettingsUI &SettingsUI::setUIBackgroundTexture(SDL_Texture *texture) noexcept {
+    if (!texture) {
+        SDL_Log("Provided texture is null [%s]\n", __FUNCTION__) ;
         return *this ;
     }
     
-    sbgPath = location ;
+    sbgTexture = texture ;
     return *this ;
 }
 
