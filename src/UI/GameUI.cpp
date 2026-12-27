@@ -108,7 +108,7 @@ bool UI::loadTexts() {
     return true ;
 }
 
-bool UI::loadButtons() {
+bool UI::loadTextures() {
     btnBaseTexture = IMG_LoadTexture(rnd, btnBaseTextureLocation.c_str()) ;
     if (!btnBaseTexture) {
         SDL_Log("Failed to load Base Button Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
@@ -134,6 +134,13 @@ bool UI::loadButtons() {
     
     SDL_SetTextureColorMod(btnHoverTexture, btnHoverColor.r, btnHoverColor.g, btnHoverColor.b) ;
     SDL_SetTextureColorMod(btnPressedTexture, btnPressColor.r, btnPressColor.g, btnPressColor.b) ;
+    
+    // Background Texture
+    bgTexture = IMG_LoadTexture(rnd, bgTextureLocation.c_str()) ;
+    if (!bgTexture) {
+        SDL_Log("Failed to load background Texture [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
     
     return true ;
 }
@@ -182,12 +189,38 @@ bool UI::initSettingsUI() {
         .setButtonSize(30, 30)
         .setFont(font)
         .setWindowSize(wWidth, wHeight)
-        .setUIBackgroundPath("data/UI/SettingsUI.png")
+        .setUIBackgroundTexture(bgTexture)
         .setSFXAudio(fSFXVolume)
         .setSFXTrack(sfxTrack)
         .setBackgroundAudio(fBgVolume)
         .SetBackgroundTrack(bgTrack) ;
     if (!sUI.init()) {
+        return false ;
+    }
+    return true ;
+}
+
+bool UI::initCreditsUI() {
+    cUI.setbackgroundCreditsText("Background - by SalaxDev")
+        .setcharacterEnemyCreditsText("Enemy characters - By LuizMelo")
+        .setcharacterKnightCreditsText("Knight character - By aamatniekss")
+        .setfontArimoCreditsText("Arimo Font - By GoogleFonts")
+        .setfontKaushanCreditsText("Kaushan Font - By Igino Marini & Pablo Impallari")
+        .setlogoCreditsText("cpp-logo - By Benio101")
+        .setmusicCreditsText("Pineapple Under The Sea - By Cozy tunes")
+        .setprojectCreditsText("RunWick - Made By SalaxDev")
+        .setsfxCreditsText("SFX - By Kenney")
+        .setUICreditsText("Background UI - By Humble Pixel")
+        .setBaseTexture(btnBaseTexture)
+        .setHoverTexture(btnHoverTexture)
+        .setPressTexture(btnPressedTexture)
+        .setBgTexture(bgTexture)
+        .setBgSize(950, 550) 
+        .setRenderer(rnd)
+        .setEventHandler(evn)
+        .setFont(font)
+        .setWindowSize({0, 0, (float) wWidth, (float) wHeight}) ;
+    if (!cUI.init()) {
         return false ;
     }
     return true ;
@@ -210,6 +243,8 @@ UI::UI(SDL_Renderer *rnd) : rnd(rnd) {}
 
 // Destructor
 UI::~UI() {
+    // Text Cleanup
+    
     if (textStart) {
         SDL_DestroyTexture(textStart) ;
         textStart = nullptr ;
@@ -230,6 +265,7 @@ UI::~UI() {
         textExit = nullptr ;
     }
     
+    // Button Cleanup
     if (btnBaseTexture) {
         SDL_DestroyTexture(btnBaseTexture) ;
         btnBaseTexture = nullptr ;
@@ -245,7 +281,13 @@ UI::~UI() {
         btnPressedTexture = nullptr ;
     }
     
+    // Background Cleanup
+    if (bgTexture) {
+        SDL_DestroyTexture(bgTexture) ;
+        bgTexture = nullptr ;
+    }
     
+    // Font Cleanup
     if (bFontOpened) {
         if (font) {
             TTF_CloseFont(font) ;
@@ -479,6 +521,16 @@ UI &UI::setButtonPressedTextureLocation(std::string location) noexcept {
     return  *this ;
 }
 
+UI &UI::setBgTextureLocation(std::string location) noexcept {
+    if (location.empty()) {
+        SDL_Log("Provided location is Empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    bgTextureLocation = location ;
+    return *this ;
+}
+
 // Button Size Setter
 UI &UI::setButtonStartLocation(int x, int y) noexcept {
     btnStartRect.x = x ;
@@ -501,6 +553,12 @@ UI &UI::setButtonCreditsLocation(int x, int y) noexcept {
 UI &UI::setButtonExitLocation(int x, int y) noexcept {
     btnExitRect.x = x ;
     btnExitRect.y = y ;
+    return *this ;
+}
+
+UI &UI::setBgSize(int width, int height) noexcept {
+    bgMainUIRect.w = width ;
+    bgMainUIRect.h = height ;
     return *this ;
 }
 
@@ -563,7 +621,7 @@ bool UI::init() {
         return false ;
     }
     
-    if (!loadButtons()) {
+    if (!loadTextures()) {
         bLoadFailed = true ;
         return false ;
     }
@@ -572,7 +630,12 @@ bool UI::init() {
     eMouse = &evn->button ;
     
     if (!initSettingsUI()) {
-        bLoadFailed = true ;
+        bLoadSettingsFailed = true ;
+        return false ;
+    }
+    
+    if (!initCreditsUI()) {
+        bLoadCreditsFailed = true ;
         return false ;
     }
     
@@ -710,17 +773,32 @@ void UI::update() {
         }
         
         case MenuUI::SETTINGS: {
-            sUI.update() ;
-            if (sUI.exitRequest()) [[unlikely]] {
-                sUI.exitReset() ;
-                
+            if (bLoadSettingsFailed) [[unlikely]] {
                 eMenu = MenuUI::MAIN ;
+                break ;
+            } else {
+                sUI.update() ;
+                if (sUI.exitRequest()) [[unlikely]] {
+                    sUI.exitReset() ;
+                    
+                    eMenu = MenuUI::MAIN ;
+                }
             }
-            
             break ;
         }
         
         case MenuUI::CREDITS: {
+            if (bLoadCreditsFailed) [[unlikely]] {
+                eMenu = MenuUI::MAIN ;
+                break ;
+            } else {
+                cUI.update() ;
+                if (cUI.exitRequest()) {
+                    cUI.exitReset() ;
+                    
+                    eMenu = MenuUI::MAIN ;
+                }
+            }
             break ;
         }
         
@@ -761,6 +839,7 @@ void UI::render() {
         }
         
         case CREDITS: {
+            cUI.render() ;
             break ;
         }
         
