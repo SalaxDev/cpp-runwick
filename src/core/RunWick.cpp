@@ -328,7 +328,7 @@ void RunWick::updateEvent(float dt) {
             ui->setCurrentUI(RW::MenuUI::SETTINGS) ;
         } else if (ui->creditsRequested()) {
             ui->resetAllRequest() ;
-            SDL_Log("Credits\n") ;
+            ui->setCurrentUI(RW::MenuUI::CREDITS) ;
         } else if (ui->exitRequested()) {
             ui->resetAllRequest() ;
             bRunning = false ;
