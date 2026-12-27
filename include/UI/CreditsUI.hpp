@@ -7,8 +7,8 @@
 
 namespace RW {
     struct WindowSize {
-        int x, y, w, h ;
-        WindowSize(int x = 0, int y =0 , int width = 1000, int height = 600) : x(x), y(y), w(width), h(height) {}
+        float x, y, w, h ;
+        WindowSize(float x = 0, float y =0 , float width = 1000, float height = 600) : x(x), y(y), w(width), h(height) {}
     };
     
     // Text Handler struct for managing text variables(path, text, texture)
@@ -17,7 +17,7 @@ namespace RW {
         struct impl ;
         impl *pImpl = nullptr ;
         
-        WindowSize wSize ;
+        SDL_FRect wSize ;
         bool bInitFailed = false ;
         
         // Constructor
@@ -28,6 +28,7 @@ namespace RW {
         
         // Functions
         TextHandler &centerX() noexcept ;
+        TextHandler &centerY() noexcept ;
         TextHandler &loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept ;
     };
     
@@ -37,12 +38,21 @@ namespace RW {
         struct impl ;
         impl *pImpl = nullptr ;
         
-        WindowSize wSize ;
+        SDL_FRect wSize ;
+        bool bInitFailed = false ;
         
         // Constructor
         ButtonHandler() ;
         // Destructor
         ~ButtonHandler() ;
+        
+        
+        // Setter
+        ButtonHandler &centerX() noexcept ;
+        ButtonHandler &setY(const float y) noexcept ;
+        ButtonHandler &setButtonSize(const float width, const float height) noexcept ;
+        ButtonHandler &setTexture(SDL_Texture *texture) noexcept ;
+        ButtonHandler &loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept ;
     };
     
     class CreditsUI {
@@ -55,6 +65,7 @@ namespace RW {
         SDL_Renderer *rnd = nullptr ;
         SDL_Event *evn = nullptr ;
         SDL_MouseButtonEvent *eMouse = nullptr ;
+        SDL_Surface *surf = nullptr ;
         
         // Texts
         TextHandler projectCredits ;
@@ -70,6 +81,13 @@ namespace RW {
         
         // Buttons
         ButtonHandler backButton ;
+        SDL_Texture *btnBaseTexture = nullptr ;
+        SDL_Texture *btnHoverTexture = nullptr ;
+        SDL_Texture *btnPressTexture = nullptr ;
+        
+        // Background
+        SDL_Texture *bgTexture = nullptr ;
+        
         
         // Font
         TTF_Font *font = nullptr ;
@@ -78,6 +96,7 @@ namespace RW {
         int nFontSize = 20 ;
         int nGapSize = 30 ;
         WindowSize wndSize ;
+        SDL_FRect bgRect ;
         
         // Private Functions
         bool initVars() ;
@@ -114,11 +133,17 @@ namespace RW {
         CreditsUI &setUICreditsText(std::string text) ;
         
         // Button
-        CreditsUI &setButtonTexture(SDL_Texture *texture) noexcept ;
+        CreditsUI &setBaseTexture(SDL_Texture *texture) noexcept ;
+        CreditsUI &setHoverTexture(SDL_Texture *texture) noexcept ;
+        CreditsUI &setPressTexture(SDL_Texture *texture) noexcept ;
+        
+        // Background Texture
+        CreditsUI &setBgTexture(SDL_Texture *texture) noexcept ;
+        CreditsUI &setBgSize(int width, int height) noexcept ;
         
         
         // Getters
-        bool exitRequested() const noexcept ;
+        bool exitRequest() const noexcept ;
         
         
         // Functions
