@@ -260,6 +260,7 @@ bool RunWick::initUI() {
         .setButtonBaseTextureLocation("data/UI/buttonLong_beige.png")
         .setButtonHoverTextureLocation("data/UI/buttonLong_beige.png")
         .setButtonPressedTextureLocation("data/UI/buttonLong_beige.png")
+        .setBgTextureLocation("data/UI/SettingsUI.png")
         .setBackgroundAudio(&fVolume)
         .SetBackgroundTrack(track)
         .setSFXAudio(player->getAudioVolume())
