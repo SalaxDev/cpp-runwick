@@ -617,7 +617,7 @@ void CUI::update() {
     }
     
     if (btnBack.pImpl->pressed) {
-        btnBack.setTexture(btnBaseTexture) ;
+        btnBack.setTexture(btnPressTexture) ;
     } else if (btnBack.pImpl->hovered) {
         btnBack.setTexture(btnHoverTexture) ;
     } else {
