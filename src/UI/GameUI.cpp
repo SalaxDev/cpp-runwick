@@ -105,6 +105,30 @@ bool UI::loadTexts() {
     SDL_DestroySurface(surf) ;
     surf = nullptr ;
     
+    TTF_SetFontSize(font, nFontSize + 25) ;
+    // MainUI Text
+    surf = TTF_RenderText_Blended(font, sTextMainUI.c_str(), sTextMainUI.length(), textColor) ;
+    if (!surf) {
+        SDL_Log("Failed to create Exit text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    TTF_SetFontSize(font, nFontSize) ;
+    
+    textMainUIRect.w = surf->w ;
+    textMainUIRect.h = surf->h ;
+    
+    // Load Texts to Texture
+    textMainUITexture = SDL_CreateTextureFromSurface(rnd, surf) ;
+    if (!surf) {
+        SDL_Log("Failed to create MainUI text [%s]: %s\n", __FUNCTION__, SDL_GetError()) ;
+        return false ;
+    }
+    
+    // Cleanup
+    SDL_DestroySurface(surf) ;
+    surf = nullptr ;
+    
     return true ;
 }
 
@@ -146,6 +170,13 @@ bool UI::loadTextures() {
 }
 
 void UI::initSize() {
+    // Background Alignment
+    bgMainUIRect.w = 300 ;
+    bgMainUIRect.h = 580 ;
+    
+    bgMainUIRect.x = (wWidth - bgMainUIRect.w) / 2.f ;
+    bgMainUIRect.y = (wHeight - bgMainUIRect.h) / 2.f ;
+    
     // Button Center Alignment
     btnStartRect.w = btnCreditsRect.w = btnExitRect.w = btnSettingsRect.w = btnWidth ;
     btnStartRect.h = btnCreditsRect.h = btnExitRect.h = btnSettingsRect.h = btnHeight ;
@@ -175,12 +206,8 @@ void UI::initSize() {
     textExitRect.x = btnExitRect.x + (btnExitRect.w - textExitRect.w) / 2.f ;
     textExitRect.y = btnExitRect.y + (btnExitRect.h - textExitRect.h) / 2.f ;
     
-    // Background Alignment
-    bgMainUIRect.w = 300 ;
-    bgMainUIRect.h = 580 ;
-    
-    bgMainUIRect.x = (wWidth - bgMainUIRect.w) / 2.f ;
-    bgMainUIRect.y = (wHeight - bgMainUIRect.h) / 2.f ;
+    textMainUIRect.x = bgMainUIRect.x + (bgMainUIRect.w - textMainUIRect.w) / 2.f ;
+    textMainUIRect.y = bgMainUIRect.y + 20 ;
     
 }
 
@@ -447,6 +474,16 @@ UI &UI::setTextExitString(std::string text) noexcept {
     return *this ;
 }
 
+UI &UI::setTextMainUIString(std::string text) noexcept {
+    if (text.empty()) {
+        SDL_Log("Provided Text is Empty [%s]\n", __FUNCTION__) ;
+        return *this ;
+    }
+    
+    sTextMainUI = text ;
+    return *this ;
+}
+
 UI &UI::setTextStartLocation(int x, int y) noexcept {
     textStartRect.x = x ;
     textStartRect.y = y ;
@@ -468,6 +505,13 @@ UI &UI::setTextCreditsLocation(int x, int y) noexcept {
 UI &UI::setTextExitLocation(int x, int y) noexcept {
     textExitRect.x = x ;
     textExitRect.y = y ;
+    return *this ;
+}
+
+UI &UI::setTextMainUILocation(int x, int y) noexcept {
+    
+    textMainUIRect.x = x ;
+    textMainUIRect.y = y ;    
     return *this ;
 }
 
@@ -828,6 +872,7 @@ void UI::render() {
         case MAIN: {
             // Background UI
             SDL_RenderTexture(rnd, bgTexture, nullptr, &bgMainUIRect) ;
+            SDL_RenderTexture(rnd, textMainUITexture, nullptr, &textMainUIRect) ;
             
             // Start Rendering
             SDL_RenderTexture(rnd, btnStartTexture, nullptr, &btnStartRect) ;

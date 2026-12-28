@@ -62,6 +62,7 @@ namespace RW {
         SDL_Texture *textSettings = nullptr ;
         SDL_Texture *textCredits = nullptr ;
         SDL_Texture *textExit = nullptr ;
+        SDL_Texture *textMainUITexture = nullptr ;
         
         SDL_Texture *btnStartTexture = nullptr ;
         SDL_Texture *btnSettingsTexture = nullptr ;
@@ -81,6 +82,7 @@ namespace RW {
         std::string sTextSettings = "Settings" ;
         std::string sTextCredits = "Credits" ;
         std::string sTextExit = "Exit" ;
+        std::string sTextMainUI = "RunWick" ;
         
         // Colors
         //SDL_Color btnBaseColor = {100, 100, 100, 255} ;
@@ -102,6 +104,8 @@ namespace RW {
         SDL_FRect textSettingsRect ;
         SDL_FRect textCreditsRect ;
         SDL_FRect textExitRect ;
+        
+        SDL_FRect textMainUIRect ;
         
         // Locations
         
@@ -162,11 +166,13 @@ namespace RW {
         UI &setTextSettingsString(std::string text) noexcept ;
         UI &setTextCreditsString(std::string text) noexcept ;
         UI &setTextExitString(std::string text) noexcept ;
+        UI &setTextMainUIString(std::string text) noexcept ;
         
         UI &setTextStartLocation(int x, int y) noexcept ;
         UI &setTextSettingsLocation(int x, int y) noexcept ;
         UI &setTextCreditsLocation(int x, int y) noexcept ;
         UI &setTextExitLocation(int x, int y) noexcept ;
+        UI &setTextMainUILocation(int x, int y) noexcept ;
         
         UI &setFontSize(int size) noexcept ;
         UI &openFont(std::string location) noexcept ;
