@@ -8,7 +8,7 @@ using CUI = CreditsUI ;
 // Text Handler struct
 struct TextHandler::impl {
     SDL_FRect rect = {0, 0, 0, 0} ;
-    SDL_Color color = {255, 255, 255, 255} ;
+    SDL_Color color = {25, 35, 65, 255} ;
     SDL_Texture *texture = nullptr ;
     std::string text ;
     
@@ -147,7 +147,12 @@ ButtonHandler::ButtonHandler() : pImpl(new (std::nothrow) impl) {
 }
 
 // Destructor
-ButtonHandler::~ButtonHandler() {}
+ButtonHandler::~ButtonHandler() {
+    if (pImpl) {
+        delete pImpl ;
+        pImpl = nullptr ;
+    }
+}
 
 // Setters
 
@@ -173,7 +178,7 @@ ButtonHandler &ButtonHandler::setTexture(SDL_Texture *texture) noexcept {
 }
 
 ButtonHandler &ButtonHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept {
-    if (!font || rnd) {
+    if (!font || !rnd) {
         SDL_Log("Can't proceed, provided renderer or font is null [%s]\n", __FUNCTION__) ;
         return *this ;
     }
@@ -184,11 +189,26 @@ ButtonHandler &ButtonHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_R
     }
     
     pImpl->buttonText.loadText(font, surf, rnd) ;
-    pImpl->buttonText.wSize = wSize ;
     
-    pImpl->buttonText.centerX() ;
-    pImpl->buttonText.centerY() ;
+    
+    
     return *this ;
+}
+
+// Getters
+
+// Functions
+bool ButtonHandler::onMouse(const SDL_MouseButtonEvent *eMouse) const noexcept {
+    auto &tar = pImpl->rect ;
+    
+    if (eMouse->x >= tar.x && // Left side
+        eMouse->x <= tar.x + tar.w && // Right side
+        eMouse->y >= tar.y && // Upper side
+        eMouse->y <= tar.y + tar.h // Lower side
+    ) {
+        return true ;
+    }
+    return false ;
 }
 
 // Private Functions
@@ -250,7 +270,11 @@ bool CUI::initText() {
 }
 
 bool CUI::initButton() {
+    btnBack.wSize = bgRect ;
     
+    btnBack.pImpl->buttonText.pImpl->text = "Back" ;
+    btnBack.loadText(font, surf, rnd) ;
+    btnBack.setTexture(btnBaseTexture) ;
     return true ;
 }
 
@@ -299,6 +323,15 @@ void CUI::initSize() {
     // UI Credits
     UICredits.centerX() ;
     UICredits.pImpl->rect.y = logoCredits.pImpl->rect.y + nGapSize ;
+    
+    // Back Button 
+    btnBack.setButtonSize(100, 50) ;
+    btnBack.setY(bgRect.y + (bgRect.h - btnBack.pImpl->rect.h) - nGapSize) ;
+    btnBack.centerX() ;
+    
+    btnBack.pImpl->buttonText.wSize = btnBack.pImpl->rect ;
+    btnBack.pImpl->buttonText.centerX() ;
+    btnBack.pImpl->buttonText.centerY() ;
 }
 
 // Constructor
@@ -529,6 +562,10 @@ bool CUI::init() {
         return false ;
     }
     
+    if (!initButton()) {
+        return false ;
+    }
+    
     initSize() ;
     
     return true ;
@@ -543,20 +580,48 @@ void CUI::update() {
     switch(evn->type) {
         
         case SDL_EVENT_MOUSE_MOTION: {
+            if (btnBack.onMouse(eMouse)) {
+                btnBack.pImpl->hovered = true ;
+            } else {
+                btnBack.pImpl->hovered = false ;
+            }
+            
             break ;
         }
         
         case SDL_EVENT_MOUSE_BUTTON_DOWN: {
+            if (eMouse->button == SDL_BUTTON_LEFT) {
+                if (btnBack.onMouse(eMouse)) {
+                    btnBack.pImpl->pressed = true ;
+                }
+            }
+            
             break ;
         }
         
         case SDL_EVENT_MOUSE_BUTTON_UP: {
+            if (eMouse->button == SDL_BUTTON_LEFT) {
+                if (btnBack.pImpl->pressed) {
+                    btnBack.pImpl->pressed = false ;
+                    if (btnBack.onMouse(eMouse)) {
+                        bExitRequest = true ;
+                    }
+                }
+            }
             break ;
         }
         
         default: {
             break ;
         }
+    }
+    
+    if (btnBack.pImpl->pressed) {
+        btnBack.setTexture(btnBaseTexture) ;
+    } else if (btnBack.pImpl->hovered) {
+        btnBack.setTexture(btnHoverTexture) ;
+    } else {
+        btnBack.setTexture(btnBaseTexture) ;
     }
 }
 
@@ -609,8 +674,8 @@ void CUI::render() {
         SDL_RenderTexture(rnd, UICredits.pImpl->texture, nullptr, &UICredits.pImpl->rect) ;
     }
     
-    if (!backButton.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, backButton.pImpl->texture, nullptr, &backButton.pImpl->rect) ;
-        SDL_RenderTexture(rnd, backButton.pImpl->buttonText.pImpl->texture, nullptr, &backButton.pImpl->buttonText.pImpl->rect) ;
+    if (!btnBack.bInitFailed) [[likely]] {
+        SDL_RenderTexture(rnd, btnBack.pImpl->texture, nullptr, &btnBack.pImpl->rect) ;
+        SDL_RenderTexture(rnd, btnBack.pImpl->buttonText.pImpl->texture, nullptr, &btnBack.pImpl->buttonText.pImpl->rect) ;
     }
 }

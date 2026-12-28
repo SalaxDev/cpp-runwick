@@ -47,12 +47,17 @@ namespace RW {
         ~ButtonHandler() ;
         
         
-        // Setter
+        // Setters
         ButtonHandler &centerX() noexcept ;
         ButtonHandler &setY(const float y) noexcept ;
         ButtonHandler &setButtonSize(const float width, const float height) noexcept ;
         ButtonHandler &setTexture(SDL_Texture *texture) noexcept ;
         ButtonHandler &loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept ;
+        
+        // Getters
+        
+        // Functions
+        bool onMouse(const SDL_MouseButtonEvent *eMouse) const noexcept ;
     };
     
     class CreditsUI {
@@ -80,7 +85,7 @@ namespace RW {
         TextHandler UICredits ;
         
         // Buttons
-        ButtonHandler backButton ;
+        ButtonHandler btnBack ;
         SDL_Texture *btnBaseTexture = nullptr ;
         SDL_Texture *btnHoverTexture = nullptr ;
         SDL_Texture *btnPressTexture = nullptr ;
@@ -94,7 +99,7 @@ namespace RW {
         
         // Sizes
         int nFontSize = 20 ;
-        int nGapSize = 30 ;
+        int nGapSize = 40 ;
         WindowSize wndSize ;
         SDL_FRect bgRect ;
         
