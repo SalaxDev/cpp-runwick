@@ -280,6 +280,11 @@ UI::UI(SDL_Renderer *rnd) : rnd(rnd) {}
 UI::~UI() {
     // Text Cleanup
     
+    if (textMainUITexture) {
+        SDL_DestroyTexture(textMainUITexture) ;
+        textMainUITexture = nullptr ;
+    }
+    
     if (textStart) {
         SDL_DestroyTexture(textStart) ;
         textStart = nullptr ;
