@@ -154,10 +154,11 @@ RunWick relies on SDL3 libraries and SDL3 related libraries :
 - What's planned to be added:
   + [x] Add music background with SDL3_mixer (done)
   + [x] Add jump & walk sound effects
-  + [ ] Add UI
-  + [ ] Add Credits & Settings section
-  + [ ] Add score count of high score and previous score
+  + [x] Add UI
+  + [x] Add Credits & Settings section
   + [ ] Change background image to better images
+  + [ ] Add FPS limit option & VSync in settings menu
+  + [ ] Add score count of high score and previous score
   + [ ] Ability to attack enemies
   + [ ] Ability of falling faster when jumping for player
   + [ ] Death animation

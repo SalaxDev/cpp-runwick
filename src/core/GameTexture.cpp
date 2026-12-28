@@ -215,7 +215,7 @@ void Enemy::render() {
         enemyRCollide.w -= ((H_FRAME / 2.f) * 2.f) + 22.f ;
         enemyRCollide.y += ((W_FRAME / 2.f) * 1.5f) - 20.f ;
         enemyRCollide.h -= ((H_FRAME / 2.f) * 2.f) + 26.f ;
-        SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ; ;
+        SDL_RenderTextureRotated(rnd, currentTexture, &srcRect, &dstRect, 0, 0, SDL_FLIP_HORIZONTAL) ;
     }
 }
 
@@ -377,8 +377,8 @@ void Player::playJumpSound() {
             MIX_SetTrackAudio(track, audio_jump) ;
         }
         
-        if (MIX_GetTrackGain(track) != audio_volume) [[unlikely]] {
-            MIX_SetTrackGain(track, audio_volume) ;
+        if (MIX_GetTrackGain(track) != audio_volume - 0.05f) [[unlikely]] {
+            MIX_SetTrackGain(track, audio_volume - 0.05f) ;
         }
         
         MIX_PlayTrack(track, 0) ;
@@ -396,9 +396,10 @@ void Player::playWalkSound(const float dt) {
                 MIX_SetTrackAudio(track, audio_walk) ;
             }
             
-            if (MIX_GetTrackGain(track) != audio_volume + 0.1f) [[unlikely]] {
-                MIX_SetTrackGain(track, audio_volume + 0.1f) ;
+            if (MIX_GetTrackGain(track) != audio_volume) [[unlikely]] {
+                MIX_SetTrackGain(track, audio_volume) ;
             }
+            
             
             MIX_PlayTrack(track, 0) ;
         }
@@ -577,6 +578,14 @@ bool Player::isAlive() noexcept {
     return bAlive ;
 }
 
+float *Player::getAudioVolume() noexcept {
+    return &audio_volume ;
+}
+
+MIX_Track *Player::getAudioTrack() noexcept {
+    return track ;
+}
+
 // Functions
 void Player::jump(float dt) {
     fPlayerGravity = -710.f ;
@@ -664,6 +673,8 @@ bool Player::initTextures() {
         return false ;
     }
     
+    // Set a default texture for player
+    setDefaultTex(idleTex, IDLE_FRAMES) ;
     return true ;
 }
 

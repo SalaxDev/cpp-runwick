@@ -9,6 +9,7 @@
 
 #include "GameTexture.hpp"
 #include "Settings.hpp"
+#include "GameUI.hpp"
 
 class RunWick {
 private:
@@ -21,8 +22,8 @@ private:
     bool bStart = false ;
     bool bShowStartMsg = true ;
     bool bShowOverMsg = false ;
-    // Todo: Add sounds and support both audio and no audio option
     bool bNoAudio = false ; 
+    bool bRenderSimpleMessage = false ;
     
     // MessageBox Settings
     enum class MsgStats {
@@ -40,6 +41,7 @@ private:
     MIX_Mixer *mixer = nullptr ;
     MIX_Track *track = nullptr ;
     MIX_Audio *audio_mainTheme = nullptr ;
+    float fVolume = 0.5f ;
     
     // Fonts
     TTF_Font *font = nullptr ;
@@ -58,9 +60,12 @@ private:
     SDL_Texture *overMsgTex = nullptr ;
     
     // Player & Background Class
-    RW::Player player ;
-    RW::Enemy enemy ;
-    RW::Background bg ;
+    RW::Player *player = nullptr ;
+    RW::Enemy *enemy = nullptr ;
+    RW::Background *bg = nullptr ;
+    
+    // UI Class
+    RW::UI *ui = nullptr ;
     
     // Event Handler
     SDL_Event evn ;
@@ -71,14 +76,14 @@ private:
     
     // Private Functions
     bool initWindow() ; // Initialization
+    bool initAudio() ; // Audio Initialization
     bool initPlayer() ; // Player Variables Initialization
     bool initEnemy() ; // Enemy Initialization
     bool initBackground() ; // Background Variables Initialization
     bool initFont() ; // Font Initialization
-    bool initAudio() ; // Audio Initialization
+    bool initUI() ; // User Interface Initialization
     void updateEvent(float dt) ; // Events
     void updateRender() ;
-    
     
     
     // Loggers
@@ -91,8 +96,9 @@ public:
     ~RunWick() ;
     
     // Getter
-    
+    float getBackgroundVolume() const noexcept ;
     // Setter
+    void setBackgroundVolume(const float volume) noexcept ;
     void setRenderColor(SDL_Color color) ;
     // Functions
     void init() ;

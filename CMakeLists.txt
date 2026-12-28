@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(RUNWICK_PROJECT LANGUAGES CXX VERSION 1.0.0)
+project(RUNWICK_PROJECT LANGUAGES CXX VERSION 1.1.0)
 
 # Initial Settings
 set(CMAKE_CXX_STANDARD 20)
@@ -126,7 +126,9 @@ set(source_file
     "${FILE_CSD}/src/main.cpp"
     "${FILE_CSD}/src/core/RunWick.cpp"
     "${FILE_CSD}/src/core/GameTexture.cpp"
-#    "${FILE_CSD}/src/core/GameUI.cpp"
+    "${FILE_CSD}/src/UI/GameUI.cpp"
+    "${FILE_CSD}/src/UI/SettingsUI.cpp"
+    "${FILE_CSD}/src/UI/CreditsUI.cpp"
 )
 
 message(STATUS "Found *.cpp sources:\n${source_file}")
@@ -137,12 +139,17 @@ add_executable(runwick
 
 if(WIN32)
     target_sources(runwick PRIVATE "resources/runwick.rc")
+    if (CMAKE_BUILD_TYPE STREQUAL "Release")
+        message("Release Build")
+        target_link_options(runwick PRIVATE -mwindows)
+    endif()
 endif()
 
 # Including Directories
 target_include_directories(runwick PRIVATE
     "include/core"
     "include/utils"
+    "include/UI"
 )
 
 # Name Changer
