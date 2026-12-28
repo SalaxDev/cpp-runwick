@@ -174,6 +174,14 @@ void UI::initSize() {
     
     textExitRect.x = btnExitRect.x + (btnExitRect.w - textExitRect.w) / 2.f ;
     textExitRect.y = btnExitRect.y + (btnExitRect.h - textExitRect.h) / 2.f ;
+    
+    // Background Alignment
+    bgMainUIRect.w = 300 ;
+    bgMainUIRect.h = 580 ;
+    
+    bgMainUIRect.x = (wWidth - bgMainUIRect.w) / 2.f ;
+    bgMainUIRect.y = (wHeight - bgMainUIRect.h) / 2.f ;
+    
 }
 
 bool UI::initSettingsUI() {
@@ -818,6 +826,9 @@ void UI::render() {
     using enum MenuUI;
     switch(eMenu) {
         case MAIN: {
+            // Background UI
+            SDL_RenderTexture(rnd, bgTexture, nullptr, &bgMainUIRect) ;
+            
             // Start Rendering
             SDL_RenderTexture(rnd, btnStartTexture, nullptr, &btnStartRect) ;
             SDL_RenderTexture(rnd, textStart, nullptr, &textStartRect) ;
