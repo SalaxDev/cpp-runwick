@@ -11,7 +11,7 @@
 
 What is **RunWick**?🤔 : <br>
 **RunWick** or **Run While I Can** is a pixel-art endless platformer where a knight just runs. Yes, exactly! He just runs… well, he also jumps!
-A tired knight who just runs to avoid enemies in his path, to reach somewhere!, while flying eyes and goblins try to stop him. See [features](#features) to see what's been implemented!
+A tired knight who runs to avoid enemies in his path, to reach somewhere! While flying eyes and goblins try to stop him. See [features](#features) to see what's been implemented!
 
 
 <div align="center">
@@ -52,11 +52,16 @@ A tired knight who just runs to avoid enemies in his path, to reach somewhere!, 
 <a id="features"></a>
 ## 🔸 Features
 
-- Independent frame time (delta time), can be played on 60 or 500FPS with the same movement
+- Independent frame time (delta time), can be played on 60 or 500FPS+ with the same movement
 - Randomized enemy type and location placement (flying enemies) with modern C++ randomizor(std::mt19937)
+- Randomized enemy speed
 - Different types of animation for player(jump, fall, run, idle)
 - proper collision between player and enemies
 - Lightweight and efficient, to run on low-end PCs (even without a dedicated GPU)
+- Custom UI
+- Configurable audio settings
+- Game pause in UI
+- Button animations (normal, hover, press)
 > [!NOTE]
 > See [Roadmap](#roadmap) that what are planned to be added in future!
 
@@ -135,7 +140,7 @@ A tired knight who just runs to avoid enemies in his path, to reach somewhere!, 
   + Enjoy the game!
 
 - Key combination :
-  + <kbd>Esc</kbd>: Exit/close game
+  + <kbd>Esc</kbd>: Open UI
   + <kbd>Space</kbd>: Jump
   + <kbd>Enter</kbd>: Start/restart game
 
