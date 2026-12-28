@@ -182,7 +182,7 @@ Releases are not **signed** and might be flagged by Anti-virus. If that happens,
 
 ### Some of the features may be experimental :
 Features such :
-- No audio functionality
+- Audio fallback mode (if audio initialization fails) is experimental and untested.
 - Software rendering (without GPU)
 Might not work as expected. If that happens, let me know in [issues](https://github.com/SalaxDev/cpp-runwick/issues) and I'll fix it.
 
