@@ -1,0 +1,8 @@
+Thank you for downloading this game! We encourage you to visit https://github.com/SalaxDev/cpp-runwick to stay up to date with the latest bug fixes and new features.
+
+Here are the key combinations:
+[Escape]: Opens the user interface
+[Enter (When UI is closed)]: Starts or restarts the game
+[Space]: Player jump
+
+If you encounter any bugs or have feature requests for RunWick, please feel free to reach out via https://t.me/SalaxDev/?direct [Telegram] or https://github.com/SalaxDev [GitHub].
