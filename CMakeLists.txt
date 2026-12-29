@@ -151,6 +151,7 @@ target_include_directories(runwick PRIVATE
     "include/core"
     "include/utils"
     "include/UI"
+    "include/config"
 )
 
 # Name Changer
