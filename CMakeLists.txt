@@ -129,6 +129,7 @@ set(source_file
     "${FILE_CSD}/src/UI/GameUI.cpp"
     "${FILE_CSD}/src/UI/SettingsUI.cpp"
     "${FILE_CSD}/src/UI/CreditsUI.cpp"
+    "${FILE_CSD}/src/config/RWReader.cpp"
 )
 
 message(STATUS "Found *.cpp sources:\n${source_file}")
@@ -200,4 +201,13 @@ add_custom_command(TARGET runwick POST_BUILD
     ${CMAKE_CURRENT_SOURCE_DIR}/LICENSE.txt
     $<TARGET_FILE_DIR:runwick>
     COMMENT "Copying License to $<TARGET_FILE_DIR:runwick>"
+)
+
+# Copy How to play.txt
+
+add_custom_command(TARGET runwick POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    "${CMAKE_CURRENT_SOURCE_DIR}/How to Play.txt"
+    $<TARGET_FILE_DIR:runwick>
+    COMMENT "Copying How to Play to $<TARGET_FILE_DIR:runwick>"
 )
