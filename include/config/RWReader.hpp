@@ -8,7 +8,7 @@ namespace RW {
     class Reader {
     private:
         // data holder
-        std::unordered_map<std::string, int> data ;
+        std::unordered_map<std::string, int> mapData ;
         
         // strings
         std::string defaultPath ;
@@ -18,7 +18,6 @@ namespace RW {
         std::string trimSpace(const std::string name) ;
         std::string resolvePath(const std::string path) const noexcept ;
         
-        Reader &splitComment(std::string &line) ;
         
     public:
         // Constructor
