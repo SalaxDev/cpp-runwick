@@ -101,7 +101,7 @@ namespace RW {
         int nFontSize = 20 ;
         int nGapSize = 40 ;
         WindowSize wndSize ;
-        SDL_FRect bgRect ;
+        SDL_FRect bgRect {0, 0, 0, 0} ;
         
         // Private Functions
         bool initVars() ;

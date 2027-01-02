@@ -124,7 +124,7 @@ TextHandler &TextHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Rende
 
 // Button Handler struct
 struct ButtonHandler::impl {
-    SDL_FRect rect ;
+    SDL_FRect rect {0, 0, 0, 0} ;
     SDL_Texture *texture = nullptr ;
     TextHandler buttonText ;
     
@@ -180,6 +180,7 @@ ButtonHandler &ButtonHandler::setTexture(SDL_Texture *texture) noexcept {
 ButtonHandler &ButtonHandler::loadText(TTF_Font *font, SDL_Surface *&surf, SDL_Renderer *&rnd) noexcept {
     if (!font || !rnd) {
         SDL_Log("Can't proceed, provided renderer or font is null [%s]\n", __FUNCTION__) ;
+        bInitFailed = true ;
         return *this ;
     }
     
@@ -630,52 +631,29 @@ void CUI::render() {
         return ;
     }
     
-    if (bgTexture) [[likely]] {
-        SDL_RenderTexture(rnd, bgTexture, nullptr, &bgRect) ;        
-    }
+    SDL_RenderTexture(rnd, bgTexture, nullptr, &bgRect) ;        
     
-    if (!projectCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, projectCredits.pImpl->texture, nullptr, &projectCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, projectCredits.pImpl->texture, nullptr, &projectCredits.pImpl->rect) ;
     
-    if (!sfxCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, sfxCredits.pImpl->texture, nullptr, &sfxCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, sfxCredits.pImpl->texture, nullptr, &sfxCredits.pImpl->rect) ;
     
-    if (!musicCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, musicCredits.pImpl->texture, nullptr, &musicCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, musicCredits.pImpl->texture, nullptr, &musicCredits.pImpl->rect) ;
     
-    if (!backgroundCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, backgroundCredits.pImpl->texture, nullptr, &backgroundCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, backgroundCredits.pImpl->texture, nullptr, &backgroundCredits.pImpl->rect) ;
     
-    if (!characterKnightCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, characterKnightCredits.pImpl->texture, nullptr, &characterKnightCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, characterKnightCredits.pImpl->texture, nullptr, &characterKnightCredits.pImpl->rect) ;
     
-    if (!characterEnemyCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, characterEnemyCredits.pImpl->texture, nullptr, &characterEnemyCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, characterEnemyCredits.pImpl->texture, nullptr, &characterEnemyCredits.pImpl->rect) ;
     
-    if (!fontArimoCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, fontArimoCredits.pImpl->texture, nullptr, &fontArimoCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, fontArimoCredits.pImpl->texture, nullptr, &fontArimoCredits.pImpl->rect) ;
     
-    if (!fontKaushanCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, fontKaushanCredits.pImpl->texture, nullptr, &fontKaushanCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, fontKaushanCredits.pImpl->texture, nullptr, &fontKaushanCredits.pImpl->rect) ;
     
-    if (!logoCredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, logoCredits.pImpl->texture, nullptr, &logoCredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, logoCredits.pImpl->texture, nullptr, &logoCredits.pImpl->rect) ;
     
-    if (!UICredits.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, UICredits.pImpl->texture, nullptr, &UICredits.pImpl->rect) ;
-    }
+    SDL_RenderTexture(rnd, UICredits.pImpl->texture, nullptr, &UICredits.pImpl->rect) ;
     
-    if (!btnBack.bInitFailed) [[likely]] {
-        SDL_RenderTexture(rnd, btnBack.pImpl->texture, nullptr, &btnBack.pImpl->rect) ;
-        SDL_RenderTexture(rnd, btnBack.pImpl->buttonText.pImpl->texture, nullptr, &btnBack.pImpl->buttonText.pImpl->rect) ;
-    }
+    // Button
+    SDL_RenderTexture(rnd, btnBack.pImpl->texture, nullptr, &btnBack.pImpl->rect) ;
+    SDL_RenderTexture(rnd, btnBack.pImpl->buttonText.pImpl->texture, nullptr, &btnBack.pImpl->buttonText.pImpl->rect) ;
 }
