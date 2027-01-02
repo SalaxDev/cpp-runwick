@@ -315,28 +315,32 @@ void RunWick::updateEvent(float dt) {
         }
         
         ui->update() ;
-        if (ui->startRequested()) {
-            ui->resetAllRequest() ;
-            ui->setVisibility(false) ;
-            if (!bStart) {
-                player->start() ;
-                bStart = true ;
-                bShowStartMsg = false ;
-                bShowOverMsg = false ;
+        if (ui->getVisibility()) {
+            if (ui->startRequested()) {
+                ui->resetAllRequest() ;
+                ui->setVisibility(false) ;
+                if (!bStart) {
+                    player->start() ;
+                    bStart = true ;
+                    bShowStartMsg = false ;
+                    bShowOverMsg = false ;
+                }
+            } else if (ui->settingsRequested()) {
+                ui->resetAllRequest() ;
+                ui->setCurrentUI(RW::MenuUI::SETTINGS) ;
+            } else if (ui->creditsRequested()) {
+                ui->resetAllRequest() ;
+                ui->setCurrentUI(RW::MenuUI::CREDITS) ;
+            } else if (ui->exitRequested()) {
+                ui->resetAllRequest() ;
+                bRunning = false ;
             }
-        } else if (ui->settingsRequested()) {
-            ui->resetAllRequest() ;
-            ui->setCurrentUI(RW::MenuUI::SETTINGS) ;
-        } else if (ui->creditsRequested()) {
-            ui->resetAllRequest() ;
-            ui->setCurrentUI(RW::MenuUI::CREDITS) ;
-        } else if (ui->exitRequested()) {
-            ui->resetAllRequest() ;
-            bRunning = false ;
         }
-        
     }
     
+    
+    
+
     
     now = SDL_GetTicksNS() ;
     dt = (now - last) / 1'000'000'000.f ;
